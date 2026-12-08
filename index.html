@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ยุทธภพพิชิตอักษรจีน - Wuxia Boss Speaking Game</title>
+  <meta name="claude:search" content="Chinese speaking practice game with a wuxia theme. Players speak Chinese words into the microphone to attack a white-bearded master boss with an HP bar, combo counter and changing expressions. Dark red and gold look; vocabulary list can be edited. Similar to a boss-battle language flashcard game." />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+
+  <!-- Google Fonts: Prompt (Thai), Noto Serif SC & Ma Shan Zheng (Chinese Calligraphy) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --crimson: #b91c1c;
+      --crimson-bright: #ef4444;
+      --gold: #f59e0b;
+      --gold-light: #fde68a;
+      --ink-dark: #0c0a09;
+      --ink-card: #1c1917;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: #090807;
+      color: #f5f5f4;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(185, 28, 28, 0.28) 0%, transparent 62%),
+        radial-gradient(circle at 80% 80%, rgba(245, 158, 11, 0.14) 0%, transparent 52%),
+        url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M40 15c-6 0-11 4-12 10-5 1-9 5-9 11 0 6 5 11 11 11h20c6 0 11-5 11-11 0-6-4-10-9-11-1-6-6-10-12-10z' fill='none' stroke='%23f59e0b' stroke-opacity='0.045' stroke-width='1.5'/%3E%3C/svg%3E");
+    }
+
+    .font-zh-calligraphy {
+      font-family: 'Ma Shan Zheng', 'Noto Serif SC', serif;
+    }
+
+    .font-zh-serif {
+      font-family: 'Noto Serif SC', serif;
+    }
+
+    /* Imperial Chinese Scroll & Frame */
+    .imperial-frame {
+      border: 1.5px solid rgba(245, 158, 11, 0.48);
+      box-shadow:
+        0 0 28px rgba(0, 0, 0, 0.85),
+        inset 0 0 22px rgba(245, 158, 11, 0.08);
+      position: relative;
+    }
+
+    .imperial-frame::before,
+    .imperial-frame::after {
+      content: '❖';
+      position: absolute;
+      color: #f59e0b;
+      font-size: 13px;
+      line-height: 1;
+      opacity: 0.85;
+      pointer-events: none;
+    }
+    .imperial-frame::before { top: 6px; left: 8px; }
+    .imperial-frame::after { top: 6px; right: 8px; }
+
+    /* Traditional Red Wax Seal Stamp */
+    .seal-stamp {
+      border: 2px solid #dc2626;
+      background: rgba(185, 28, 28, 0.24);
+      color: #fca5a5;
+      box-shadow: inset 0 0 8px rgba(220, 38, 38, 0.55);
+      letter-spacing: 0.05em;
+    }
+
+    /* Boss Idle Floating Animation */
+    @keyframes bossFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-7px) scale(1.02); }
+    }
+    .boss-idle {
+      animation: bossFloat 3.4s ease-in-out infinite;
+    }
+
+    /* Boss Angry Tremble */
+    @keyframes bossAngryTremble {
+      0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1.03); }
+      20% { transform: translate(-3px, 1px) rotate(-1.5deg) scale(1.04); }
+      40% { transform: translate(3px, -1px) rotate(1.5deg) scale(1.04); }
+      60% { transform: translate(-2px, -1px) rotate(-1deg) scale(1.03); }
+      80% { transform: translate(2px, 1px) rotate(1deg) scale(1.03); }
+    }
+    .boss-angry {
+      animation: bossAngryTremble 0.45s ease-in-out infinite;
+    }
+
+    /* Boss Hit Recoil & Flash */
+    @keyframes bossHit {
+      0% { transform: translateX(0) scale(1); filter: brightness(1); }
+      20% { transform: translateX(-16px) rotate(-6deg) scale(0.92); filter: brightness(2.4) sepia(1) hue-rotate(-35deg) saturate(5); }
+      45% { transform: translateX(14px) rotate(5deg) scale(1.05); filter: brightness(1.9) sepia(1) hue-rotate(-35deg) saturate(4); }
+      70% { transform: translateX(-8px) rotate(-2deg); }
+      100% { transform: translateX(0) scale(1); filter: brightness(1); }
+    }
+    .boss-hit {
+      animation: bossHit 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Screen Shake on Heavy Hit */
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-6px, 5px); }
+      30% { transform: translate(6px, -5px); }
+      45% { transform: translate(-5px, -4px); }
+      60% { transform: translate(5px, 4px); }
+      75% { transform: translate(-3px, 2px); }
+    }
+    .shake-screen {
+      animation: screenShake 0.45s ease-in-out;
+    }
+
+    /* Rotating Rune Ring */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .rune-ring {
+      animation: spinSlow 20s linear infinite;
+    }
+    .rune-ring-fast {
+      animation: spinSlow 4s linear infinite;
+    }
+
+    /* Mic Listening Pulse */
+    @keyframes micPulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.72), 0 0 25px rgba(245, 158, 11, 0.6); }
+      70% { box-shadow: 0 0 0 22px rgba(239, 68, 68, 0), 0 0 35px rgba(239, 68, 68, 0.85); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0), 0 0 25px rgba(245, 158, 11, 0.6); }
+    }
+    .mic-listening {
+      animation: micPulse 1.3s infinite;
+      background: linear-gradient(135deg, #dc2626 0%, #ea580c 100%) !important;
+    }
+
+    /* Sword Qi Slash Beam Animation */
+    @keyframes slashSweep {
+      0% {
+        opacity: 0;
+        transform: translate(-60px, 60px) scale(0.4) rotate(-35deg);
+      }
+      35% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1.15) rotate(-35deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(55px, -55px) scale(1.35) rotate(-35deg);
+      }
+    }
+    .slash-effect {
+      animation: slashSweep 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Floating Damage Number */
+    @keyframes floatDamage {
+      0% {
+        opacity: 0;
+        transform: translateY(15px) scale(0.6);
+      }
+      20% {
+        opacity: 1;
+        transform: translateY(-10px) scale(1.2);
+      }
+      80% {
+        opacity: 1;
+        transform: translateY(-48px) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-65px) scale(0.9);
+      }
+    }
+    .damage-popup {
+      animation: floatDamage 1.15s ease-out forwards;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #1c1917; }
+    ::-webkit-scrollbar-thumb { background: #78350f; border-radius: 99px; }
+
+    /* ===== Boss arena redesign: ใบหน้าคงเดิม อารมณ์แสดงผ่านกรอบ แสง และสัญลักษณ์ ===== */
+    #bossEmotionTint{display:none}
+    @keyframes bossHit{0%{transform:translateX(0) scale(1)}20%{transform:translateX(-14px) rotate(-5deg) scale(.94)}
+      45%{transform:translateX(12px) rotate(4deg) scale(1.04)}70%{transform:translateX(-6px) rotate(-2deg)}100%{transform:translateX(0) scale(1)}}
+    .boss-hit{filter:none!important}
+    .arena{padding:14px 14px 16px;background:
+      radial-gradient(120% 70% at 50% 0%,rgba(185,28,28,.30),transparent 60%),
+      linear-gradient(180deg,#1c1917,#0c0a09)}
+    .arena-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:10}
+    .stage{position:relative;height:208px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+    .rays{position:absolute;width:260px;height:260px;border-radius:50%;pointer-events:none;
+      background:repeating-conic-gradient(from 0deg,rgba(245,158,11,.16) 0 7deg,transparent 7deg 22deg);
+      -webkit-mask:radial-gradient(circle,#000 18%,transparent 68%);mask:radial-gradient(circle,#000 18%,transparent 68%);
+      animation:spinSlow 40s linear infinite}
+    .portrait-outer{position:absolute;width:176px;height:176px;border-radius:50%;pointer-events:none;
+      border:1px solid rgba(245,158,11,.55);box-shadow:0 0 0 6px rgba(12,10,9,.7),0 0 0 7px rgba(245,158,11,.3)}
+    #bossSpriteWrapper{width:148px;height:148px}
+    #bossSpriteWrapper>[id^="emotion"]{position:absolute}
+    #bossFrameRing{padding:5px;box-shadow:0 0 30px rgba(245,158,11,.45),0 10px 24px rgba(0,0,0,.7)}
+    .stud{position:absolute;width:10px;height:10px;background:#fbbf24;transform:rotate(45deg);
+      border:1.5px solid #78350f;box-shadow:0 0 8px rgba(251,191,36,.7);z-index:15}
+    .plaque{position:relative;z-index:12;width:max-content;max-width:92%;margin:-10px auto 0;background:#f59e0b;padding:1.5px 0;
+      clip-path:polygon(0 0,100% 0,calc(100% - 14px) 50%,100% 100%,0 100%,14px 50%);filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
+    .plaque-in{background:linear-gradient(180deg,#b91c1c,#7f1d1d);padding:5px 34px 6px;text-align:center;
+      clip-path:polygon(0 0,100% 0,calc(100% - 14px) 50%,100% 100%,0 100%,14px 50%)}
+    .hp-wrap{display:flex;align-items:center;gap:8px;margin-top:12px;position:relative;z-index:10}
+    .hp-icon{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+      background:radial-gradient(circle at 35% 30%,#ef4444,#7f1d1d);border:1.5px solid #f59e0b;color:#fde68a;
+      font-size:15px;box-shadow:0 0 10px rgba(239,68,68,.5)}
+    .hp-track{position:relative;flex:1;height:16px;border-radius:9px;background:#0c0a09;border:1.5px solid rgba(245,158,11,.65);
+      padding:2px;overflow:hidden;box-shadow:inset 0 2px 6px #000}
+    .hp-track::after{content:'';position:absolute;inset:2px;border-radius:7px;pointer-events:none;
+      background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1.5px),rgba(0,0,0,.6) calc(10% - 1.5px) 10%)}
+    #bossHpBar{position:relative;box-shadow:inset 0 3px 0 rgba(255,255,255,.28),0 0 10px rgba(239,68,68,.55)}
+    .bubble{position:relative;z-index:10;margin:14px auto 0;max-width:94%;text-align:center;font-size:12.5px;line-height:1.45;
+      color:#fde68a;background:linear-gradient(180deg,#1c1917,#0c0a09);border:1px solid rgba(245,158,11,.45);
+      border-radius:14px;padding:8px 14px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+    .bubble::before{content:'';position:absolute;top:-6px;left:50%;width:10px;height:10px;background:#1c1917;
+      border-left:1px solid rgba(245,158,11,.45);border-top:1px solid rgba(245,158,11,.45);transform:translateX(-50%) rotate(45deg)}
+    @media (prefers-reduced-motion:reduce){.rays{animation:none}}
+
+    #bossSvg .ex{display:none}
+    #bossSvg[data-mood="idle"] .ex-idle,#bossSvg[data-mood="angry"] .ex-angry,
+    #bossSvg[data-mood="hit"] .ex-hit,#bossSvg[data-mood="defeated"] .ex-defeated{display:inline}
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between selection:bg-amber-500 selection:text-stone-950">
+
+  <!-- Main App Shell -->
+  <div id="appShell" class="w-full max-w-md sm:max-w-lg min-h-screen flex flex-col justify-between px-3 py-3 sm:py-5 relative">
+
+    <!-- Top Header: Stage, Sound Toggle & Manage Vocab -->
+    <header class="flex items-center justify-between gap-2 mb-2 z-20">
+      <div class="flex items-center gap-2">
+        <div class="seal-stamp px-2.5 py-1 rounded-lg font-zh-calligraphy text-lg sm:text-xl leading-none select-none">
+          武林
+        </div>
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-amber-400/85 font-semibold" id="missionCounter">ภารกิจที่ 1 / 9</div>
+          <h1 class="text-sm sm:text-base font-bold text-stone-100 leading-tight">ยุทธภพพิชิตอักษรจีน</h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <!-- Sound Effect Toggle -->
+        <button id="sfxToggleBtn" onclick="toggleSfx()" title="เปิด/ปิดเสียงเอฟเฟกต์"
+          class="p-2 rounded-xl bg-stone-900/90 border border-amber-500/30 text-amber-300 hover:bg-stone-800 active:scale-95 transition text-sm">
+          🔔
+        </button>
+        <!-- Manage Questions Button -->
+        <button onclick="openVocabModal()"
+          class="px-3 py-2 rounded-xl bg-gradient-to-r from-amber-900/65 to-stone-900 border border-amber-500/45 text-amber-200 hover:border-amber-400 active:scale-95 transition text-xs sm:text-sm font-medium flex items-center gap-1 shadow">
+          <span>📜</span>
+          <span>จัดการโจทย์</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- BOSS ARENA SECTION -->
+    <section id="bossArena" class="imperial-frame arena rounded-2xl mb-3 relative overflow-hidden transition-colors duration-300">
+      <div id="bossAura" class="absolute inset-0 bg-[radial-gradient(circle_at_50%_55%,rgba(245,158,11,0.22),transparent_70%)] pointer-events-none transition-all duration-300"></div>
+
+      <div class="arena-top">
+        <span id="bossMoodBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-900/70 text-amber-200 border border-amber-500/40">รอรับคำท้า ⚔️</span>
+        <div id="comboBadge" class="px-2.5 py-1 rounded-xl bg-gradient-to-br from-amber-500/20 to-red-600/20 border border-amber-400/50 text-right shrink-0 transition-transform">
+          <div class="text-[10px] text-amber-300/90 font-semibold leading-none">COMBO</div>
+          <div id="comboCount" class="text-base font-extrabold text-amber-400 leading-tight">0x</div>
+        </div>
+      </div>
+
+      <div class="stage select-none">
+        <div class="rays"></div>
+        <svg class="w-48 h-48 absolute text-amber-500/30 rune-ring pointer-events-none" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="47" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="4 3"/>
+          <path d="M50 1 L53 7 L47 7 Z M50 99 L53 93 L47 93 Z M1 50 L7 47 L7 53 Z M99 50 L93 47 L93 53 Z" fill="currentColor"/>
+        </svg>
+        <div class="portrait-outer"></div>
+        <i class="stud" style="top:12px"></i><i class="stud" style="bottom:12px"></i>
+        <div id="bossSpriteWrapper" class="boss-idle relative z-10 flex items-center justify-center">
+          <div id="bossFrameRing" class="w-full h-full rounded-full p-1 bg-gradient-to-tr from-red-700 via-amber-400 to-yellow-200 transition-all duration-300 relative">
+            <div class="w-full h-full rounded-full overflow-hidden bg-stone-900 border-2 border-stone-950 relative">
+              <svg id="bossSvg" data-mood="idle" viewBox="24 12 152 152" class="w-full h-full block" role="img" aria-label="อาจารย์ยุทธภพ">
+                <defs>
+                  <radialGradient id="bgG" cx="50%" cy="42%" r="70%"><stop offset="0" stop-color="#9a3412"/><stop offset="0.55" stop-color="#7f1d1d"/><stop offset="1" stop-color="#1c1917"/></radialGradient>
+                  <radialGradient id="faceG" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#f8d9b4"/><stop offset="1" stop-color="#e2ab7c"/></radialGradient>
+                  <linearGradient id="robeG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dc2626"/><stop offset="1" stop-color="#7f1d1d"/></linearGradient>
+                </defs>
+                <rect width="200" height="200" fill="url(#bgG)"/>
+                <circle cx="100" cy="92" r="66" fill="#f59e0b" opacity="0.2"/>
+                <circle cx="100" cy="92" r="66" fill="none" stroke="#fbbf24" stroke-width="1.2" opacity="0.5"/>
+                <!-- ชุดคลุม -->
+                <path d="M14 204 C22 160 58 146 100 146 C142 146 178 160 186 204Z" fill="url(#robeG)"/>
+                <path d="M84 146 L100 176 L116 146Z" fill="#fef3c7"/>
+                <path d="M66 150 L100 192 L134 150" fill="none" stroke="#fbbf24" stroke-width="6" stroke-linejoin="round"/>
+                <path d="M30 176 C50 164 70 160 82 158 M170 176 C150 164 130 160 118 158" fill="none" stroke="#fbbf24" stroke-width="2" opacity="0.7"/>
+                <!-- คอ ใบหน้า หู -->
+                <rect x="87" y="126" width="26" height="28" rx="8" fill="#d9a070"/>
+                <ellipse cx="60" cy="99" rx="6" ry="10" fill="#e2ab7c"/><ellipse cx="140" cy="99" rx="6" ry="10" fill="#e2ab7c"/>
+                <ellipse cx="100" cy="97" rx="40" ry="46" fill="url(#faceG)"/>
+                <!-- ผมและปิ่นทอง -->
+                <path d="M59 92 C54 48 78 40 100 40 C122 40 146 48 141 92 C134 72 120 62 100 62 C80 62 66 72 59 92Z" fill="#292524"/>
+                <circle cx="100" cy="30" r="13" fill="#292524"/>
+                <rect x="78" y="27" width="44" height="5" rx="2.5" fill="#fbbf24" stroke="#b45309" stroke-width="1"/>
+                <circle cx="78" cy="29.5" r="3.5" fill="#dc2626" stroke="#fbbf24"/><circle cx="122" cy="29.5" r="3.5" fill="#dc2626" stroke="#fbbf24"/>
+                <path d="M58 70 C70 60 130 60 142 70" fill="none" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+                <!-- จมูก -->
+                <path d="M100 94 L96 108 Q100 111 104 108" fill="none" stroke="#b7835a" stroke-width="2" stroke-linecap="round"/>
+                <!-- หนวดเครายาวสีขาว -->
+                <path d="M63 104 C60 142 78 178 100 190 C122 178 140 142 137 104 C130 128 116 135 100 135 C84 135 70 128 63 104Z" fill="#fafaf9" stroke="#d6d3d1" stroke-width="1.5"/>
+                <path d="M100 113 C92 104 76 106 66 116 C77 122 90 119 100 115 C110 119 123 122 134 116 C124 106 108 104 100 113Z" fill="#fff" stroke="#d6d3d1" stroke-width="1.5"/>
+
+                <!-- อารมณ์: ปกติ -->
+                <g class="ex ex-idle">
+                  <path d="M56 88 Q76 70 97 82" fill="none" stroke="#a8a29e" stroke-width="9" stroke-linecap="round"/><path d="M56 88 Q76 70 97 82" fill="none" stroke="#fafaf9" stroke-width="6" stroke-linecap="round"/>
+                  <path d="M144 88 Q124 70 103 82" fill="none" stroke="#a8a29e" stroke-width="9" stroke-linecap="round"/><path d="M144 88 Q124 70 103 82" fill="none" stroke="#fafaf9" stroke-width="6" stroke-linecap="round"/>
+                  <ellipse cx="80" cy="93" rx="5.5" ry="4" fill="#1c1917"/><ellipse cx="120" cy="93" rx="5.5" ry="4" fill="#1c1917"/>
+                  <circle cx="82" cy="91.5" r="1.4" fill="#fff"/><circle cx="122" cy="91.5" r="1.4" fill="#fff"/>
+                  <path d="M92 124 Q100 130 108 124" fill="none" stroke="#7f1d1d" stroke-width="2.6" stroke-linecap="round"/>
+                </g>
+                <!-- อารมณ์: โกรธ -->
+                <g class="ex ex-angry">
+                  <ellipse cx="100" cy="97" rx="40" ry="46" fill="#ef4444" opacity="0.28"/>
+                  <ellipse cx="80" cy="95" rx="8" ry="5.5" fill="#fff"/><ellipse cx="120" cy="95" rx="8" ry="5.5" fill="#fff"/>
+                  <circle cx="82" cy="95.5" r="3.6" fill="#7f1d1d"/><circle cx="118" cy="95.5" r="3.6" fill="#7f1d1d"/><circle cx="82" cy="95.5" r="1.8" fill="#000"/><circle cx="118" cy="95.5" r="1.8" fill="#000"/>
+                  <path d="M54 76 L97 93" fill="none" stroke="#78716c" stroke-width="11" stroke-linecap="round"/><path d="M54 76 L97 93" fill="none" stroke="#fafaf9" stroke-width="7.5" stroke-linecap="round"/>
+                  <path d="M146 76 L103 93" fill="none" stroke="#78716c" stroke-width="11" stroke-linecap="round"/><path d="M146 76 L103 93" fill="none" stroke="#fafaf9" stroke-width="7.5" stroke-linecap="round"/>
+                  <path d="M86 122 Q100 142 114 122 Q100 118 86 122Z" fill="#7f1d1d" stroke="#450a0a" stroke-width="1.5"/>
+                  <path d="M91 123 Q100 125 109 123 L107 128 Q100 130 93 128Z" fill="#fff"/>
+                </g>
+                <!-- อารมณ์: โดนโจมตี -->
+                <g class="ex ex-hit">
+                  <path d="M56 84 Q76 66 97 78" fill="none" stroke="#a8a29e" stroke-width="9" stroke-linecap="round"/><path d="M56 84 Q76 66 97 78" fill="none" stroke="#fafaf9" stroke-width="6" stroke-linecap="round"/>
+                  <path d="M144 84 Q124 66 103 78" fill="none" stroke="#a8a29e" stroke-width="9" stroke-linecap="round"/><path d="M144 84 Q124 66 103 78" fill="none" stroke="#fafaf9" stroke-width="6" stroke-linecap="round"/>
+                  <path d="M73 86 L88 93 L73 100 M127 86 L112 93 L127 100" fill="none" stroke="#1c1917" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <ellipse cx="100" cy="128" rx="8" ry="10" fill="#7f1d1d" stroke="#450a0a" stroke-width="1.5"/>
+                </g>
+                <!-- อารมณ์: ยอมแพ้ (ยิ้มยอมรับ) -->
+                <g class="ex ex-defeated">
+                  <ellipse cx="76" cy="112" rx="9" ry="5" fill="#fb7185" opacity="0.45"/><ellipse cx="124" cy="112" rx="9" ry="5" fill="#fb7185" opacity="0.45"/>
+                  <path d="M56 88 Q76 70 97 82" fill="none" stroke="#a8a29e" stroke-width="9" stroke-linecap="round"/><path d="M56 88 Q76 70 97 82" fill="none" stroke="#fafaf9" stroke-width="6" stroke-linecap="round"/>
+                  <path d="M144 88 Q124 70 103 82" fill="none" stroke="#a8a29e" stroke-width="9" stroke-linecap="round"/><path d="M144 88 Q124 70 103 82" fill="none" stroke="#fafaf9" stroke-width="6" stroke-linecap="round"/>
+                  <path d="M71 95 Q80 86 89 95 M111 95 Q120 86 129 95" fill="none" stroke="#1c1917" stroke-width="3.6" stroke-linecap="round"/>
+                  <path d="M88 122 Q100 138 112 122" fill="none" stroke="#7f1d1d" stroke-width="2.8" stroke-linecap="round"/>
+                </g>
+              </svg>
+              <img id="bossPortraitImg" alt="ครูจีน" class="w-full h-full object-cover object-top" style="display:none" />
+              <div id="bossEmotionTint"></div>
+            </div>
+          </div>
+          <div id="emotionBadgeTopRight" class="hidden -top-2 -right-2 text-3xl drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] pointer-events-none select-none z-20"></div>
+          <div id="emotionSteamLeft" class="hidden top-4 -left-7 text-2xl opacity-90 pointer-events-none select-none z-20">💨</div>
+          <div id="emotionSteamRight" class="hidden top-4 -right-7 text-2xl opacity-90 pointer-events-none select-none z-20">💨</div>
+          <div id="emotionSweatLeft" class="hidden top-3 -left-3 text-2xl pointer-events-none select-none z-20">💦</div>
+          <div id="emotionDizzyTop" class="hidden -top-5 left-1/2 -translate-x-1/2 text-3xl pointer-events-none select-none z-20">💫</div>
+        </div>
+        <div id="fxLayer" class="absolute inset-0 pointer-events-none z-30 flex items-center justify-center overflow-visible"></div>
+      </div>
+
+      <div class="plaque"><div class="plaque-in">
+        <h2 id="bossName" class="text-base font-bold text-amber-100 tracking-wide leading-tight">ครูจีน</h2>
+        <p id="bossTitle" class="text-[10.5px] text-amber-200/80 leading-tight">อาจารย์ผู้คุมด่านวรยุทธ์อักษรจีน</p>
+      </div></div>
+
+      <div class="hp-wrap">
+        <div class="hp-icon font-zh-calligraphy">血</div>
+        <div class="flex-1">
+          <div class="flex justify-between text-[11px] font-semibold mb-0.5">
+            <span class="text-red-300">พลังชีวิต (HP)</span>
+            <span id="bossHpText" class="text-amber-200 font-mono">100 / 100</span>
+          </div>
+          <div class="hp-track"><div id="bossHpBar" class="h-full rounded-full bg-gradient-to-r from-red-700 via-red-500 to-amber-500 transition-all duration-500 ease-out" style="width: 100%;"></div></div>
+        </div>
+      </div>
+
+      <div class="bubble"><span id="bossDialogue">"ครูจีนพร้อมตรวจสำเนียงแล้ว! พูดภาษาจีนให้ถูกต้องนะ"</span></div>
+    </section>
+
+    <!-- MISSION PROMPT & VOICE INTERACTION CARD -->
+    <main id="missionCard" class="imperial-frame rounded-2xl bg-gradient-to-b from-stone-900/95 to-stone-950/95 p-4 sm:p-5 flex-1 flex flex-col justify-between relative mb-3">
+
+      <!-- Active Mission View -->
+      <div id="activeMissionView" class="flex-1 flex flex-col justify-between">
+        <!-- Mode Tag & Demo Attack Button -->
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span id="modeBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+            🗣️ แปลประโยคนี้เป็นภาษาจีน
+          </span>
+
+          <!-- Demo Attack button for testing without mic -->
+          <button id="simPassBtn" onclick="simulateCorrectSpeech()" title="จำลองการพูดถูกต้อง (สำหรับทดสอบ)"
+            class="text-[11px] px-2.5 py-1 rounded-lg bg-stone-800/90 hover:bg-stone-700 text-stone-300 border border-stone-600/50 active:scale-95 transition">
+            ⚡ จำลองพูดผ่าน
+          </button>
+        </div>
+
+        <!-- Target Prompt Display -->
+        <div class="my-auto text-center py-2">
+          <div id="promptMain" class="text-3xl sm:text-4xl font-extrabold text-amber-100 tracking-wide leading-snug drop-shadow">
+            สวัสดี
+          </div>
+
+          <!-- Hint / Answer Reveal Box -->
+          <div id="hintRevealBox" class="mt-2 min-h-[46px] flex flex-col items-center justify-center transition-all">
+            <p id="promptSubHint" class="text-xs text-stone-400">กดปุ่มไมโครโฟนด้านล่างแล้วเปล่งเสียง</p>
+          </div>
+        </div>
+
+        <!-- Center Rune Microphone Button -->
+        <div class="flex flex-col items-center justify-center my-2">
+          <div class="relative flex items-center justify-center w-24 h-24 sm:w-28 sm:h-28">
+            <!-- Outer Decorative Rune Ring -->
+            <svg id="micOuterRing" class="w-full h-full absolute text-amber-500/40 rune-ring pointer-events-none" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="47" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 4"/>
+              <circle cx="50" cy="50" r="41" fill="none" stroke="currentColor" stroke-width="0.8"/>
+            </svg>
+
+            <!-- Main Mic Button -->
+            <button id="micBtn" onclick="toggleRecognition()"
+              class="relative z-10 w-20 h-20 sm:w-22 sm:h-22 rounded-full bg-gradient-to-br from-amber-500 via-amber-600 to-red-700 text-stone-950 shadow-[0_0_25px_rgba(245,158,11,0.45)] border-2 border-amber-200 flex flex-col items-center justify-center active:scale-95 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+              <svg class="w-8 h-8 text-white drop-shadow" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Listening Status & Live Transcript -->
+          <div id="micStatusText" class="text-xs sm:text-sm font-bold text-amber-300 mt-1">
+            แตะเพื่อร่ายคาถา (พูดจีน)
+          </div>
+          <div id="liveTranscriptBox" class="mt-1.5 px-3 py-1.5 rounded-xl bg-stone-950/90 border border-stone-800 text-xs text-stone-300 max-w-full truncate min-w-[200px] text-center">
+            เสียงที่ตรวจจับได้: <span id="heardText" class="text-amber-400 font-zh-serif font-semibold">-</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State View (无字天书) when 0 vocabulary items exist -->
+      <div id="emptyVocabView" class="hidden flex-1 flex-col items-center justify-center text-center py-6 px-2">
+        <div class="seal-stamp px-4 py-1.5 rounded-xl font-zh-calligraphy text-2xl sm:text-3xl mb-3">
+          无字天书
+        </div>
+        <h3 class="text-lg font-bold text-amber-300 mb-1">ยังไม่มีคำศัพท์ในคัมภีร์</h3>
+        <p class="text-xs sm:text-sm text-stone-400 max-w-xs mb-5">
+          คำศัพท์ทั้งหมดถูกลบออกแล้ว คุณครูสามารถเพิ่มคำศัพท์ใหม่หรือคืนค่าคำศัพท์เริ่มต้นได้ทันที
+        </p>
+        <div class="flex flex-col sm:flex-row gap-2.5 w-full max-w-xs">
+          <button onclick="openVocabModal()"
+            class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-red-600 text-white font-bold text-xs sm:text-sm shadow active:scale-95 transition">
+            ➕ เพิ่มคำศัพท์ใหม่
+          </button>
+          <button onclick="resetDefaultVocab()"
+            class="py-2.5 px-4 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/35 text-amber-200 font-semibold text-xs sm:text-sm active:scale-95 transition">
+            🔄 คืนค่าเริ่มต้น
+          </button>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- BOTTOM ACTION TOOLBAR (3 Buttons) -->
+    <footer class="grid grid-cols-3 gap-2 sm:gap-3 z-20">
+      <button id="audioBtn" onclick="playModelAudio()"
+        class="py-3 px-2 rounded-xl bg-stone-900/95 hover:bg-stone-800 border border-amber-500/35 text-amber-200 font-semibold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 shadow-lg active:scale-95 transition disabled:opacity-40 disabled:pointer-events-none">
+        <span class="text-base">🔊</span>
+        <span>ฟังเสียงต้นแบบ</span>
+      </button>
+
+      <button id="hintBtn" onclick="toggleHintAnswer()"
+        class="py-3 px-2 rounded-xl bg-stone-900/95 hover:bg-stone-800 border border-amber-500/35 text-amber-200 font-semibold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 shadow-lg active:scale-95 transition disabled:opacity-40 disabled:pointer-events-none">
+        <span class="text-base">💡</span>
+        <span>ดูคำตอบ</span>
+      </button>
+
+      <button id="skipBtn" onclick="skipMission()"
+        class="py-3 px-2 rounded-xl bg-stone-900/95 hover:bg-stone-800 border border-amber-500/35 text-amber-200 font-semibold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 shadow-lg active:scale-95 transition disabled:opacity-40 disabled:pointer-events-none">
+        <span class="text-base">⏭️</span>
+        <span>ข้ามข้อ</span>
+      </button>
+    </footer>
+
+  </div>
+
+  <!-- =========================================================
+       VICTORY MODAL (When Boss HP reaches 0)
+  ========================================================== -->
+  <div id="victoryModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="imperial-frame w-full max-w-sm rounded-3xl bg-gradient-to-b from-red-950 via-stone-900 to-stone-950 p-6 text-center relative overflow-hidden shadow-2xl">
+      <canvas id="fireworksCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+      <div class="relative z-10">
+        <div class="inline-block seal-stamp px-4 py-1 rounded-xl font-zh-calligraphy text-2xl mb-3">
+          大获全胜
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-amber-300 drop-shadow mb-1">
+          ปราบสำเร็จ!
+        </h2>
+        <p id="victoryBossName" class="text-sm text-red-200 mb-4">
+          เจ้าได้ผ่านด่านทดสอบของ ครูจีน เรียบร้อยแล้ว!
+        </p>
+
+        <div class="bg-stone-950/80 border border-amber-500/30 rounded-2xl p-4 mb-5 grid grid-cols-2 gap-3">
+          <div>
+            <div class="text-xs text-stone-400">คอมโบสูงสุด</div>
+            <div id="victoryMaxCombo" class="text-xl font-extrabold text-amber-400">3x</div>
+          </div>
+          <div>
+            <div class="text-xs text-stone-400">คะแนนยุทธภพ</div>
+            <div id="victoryScore" class="text-xl font-extrabold text-emerald-400">1,250</div>
+          </div>
+        </div>
+
+        <button onclick="nextBossStage()"
+          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 text-stone-950 font-extrabold text-base shadow-[0_0_20px_rgba(245,158,11,0.5)] hover:brightness-110 active:scale-95 transition cursor-pointer">
+          ⚔️ ท้าทายด่านถัดไป
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       VOCABULARY & BOSS MANAGER MODAL
+  ========================================================== -->
+  <div id="vocabModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4">
+    <div class="imperial-frame w-full max-w-lg max-h-[92vh] rounded-3xl bg-stone-900 flex flex-col overflow-hidden shadow-2xl">
+      <!-- Modal Header -->
+      <div class="p-4 border-b border-amber-500/30 flex items-center justify-between bg-stone-950">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">📜</span>
+          <h3 class="text-base sm:text-lg font-bold text-amber-300">คัมภีร์จัดการโจทย์และคุณครู</h3>
+        </div>
+        <button onclick="closeVocabModal()" class="p-1.5 rounded-lg bg-stone-800 text-stone-300 hover:text-white">
+          ✕
+        </button>
+      </div>
+
+      <!-- Boss Name & Custom Portrait Settings -->
+      <div class="p-3.5 bg-stone-950/80 border-b border-stone-800 space-y-2.5">
+        <div class="text-xs font-semibold text-amber-300 flex items-center justify-between">
+          <span>👩‍🏫 ตั้งค่าผู้คุมด่าน</span>
+          <span class="text-[11px] text-stone-400">ค่าเริ่มต้น: ครูจีน</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] text-stone-400 mb-1">ชื่อคุณครู / บอส</label>
+            <input id="bossNameInput" type="text" value="ครูจีน" oninput="updateBossName(this.value)"
+              class="w-full rounded-xl bg-stone-800 border border-stone-700 px-3 py-1.5 text-xs sm:text-sm text-white focus:border-amber-400 outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-stone-400 mb-1">เปลี่ยนรูปคุณครู (ไฟล์ภาพ)</label>
+            <input id="bossImageInput" type="file" accept="image/*" onchange="handleCustomBossImage(event)"
+              class="w-full rounded-xl bg-stone-800 border border-stone-700 px-2 py-1 text-[11px] text-stone-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-amber-500/20 file:text-amber-300 hover:file:bg-amber-500/30 cursor-pointer" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Add New Question Form -->
+      <form id="addVocabForm" onsubmit="handleAddVocab(event)" class="p-3.5 bg-stone-950/55 border-b border-stone-800 space-y-2.5">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] text-amber-200/80 mb-1">รูปแบบภารกิจ</label>
+            <select id="newMode" class="w-full rounded-xl bg-stone-800 border border-stone-700 px-3 py-2 text-xs sm:text-sm text-white focus:border-amber-400 outline-none">
+              <option value="translate">แปลไทย ➔ พูดจีน</option>
+              <option value="read">อ่านออกเสียงจีน</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-amber-200/80 mb-1">อักษรจีน (คำตอบที่ต้องพูด)*</label>
+            <input id="newChinese" type="text" required placeholder="เช่น 谢谢你"
+              class="w-full rounded-xl bg-stone-800 border border-stone-700 px-3 py-2 text-xs sm:text-sm text-white font-zh-serif focus:border-amber-400 outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] text-amber-200/80 mb-1">พินอิน (Pinyin)*</label>
+            <input id="newPinyin" type="text" required placeholder="เช่น Xièxie nǐ"
+              class="w-full rounded-xl bg-stone-800 border border-stone-700 px-3 py-2 text-xs sm:text-sm text-white focus:border-amber-400 outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-amber-200/80 mb-1">คำแปลภาษาไทย*</label>
+            <input id="newThai" type="text" required placeholder="เช่น ขอบคุณนะ"
+              class="w-full rounded-xl bg-stone-800 border border-stone-700 px-3 py-2 text-xs sm:text-sm text-white focus:border-amber-400 outline-none" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <button type="button" onclick="resetDefaultVocab()" class="text-xs text-stone-400 hover:text-amber-300 underline">
+            🔄 คืนค่าโจทย์เริ่มต้น
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-red-600 text-white font-bold text-xs sm:text-sm shadow active:scale-95 transition">
+            + เพิ่มลงคัมภีร์
+          </button>
+        </div>
+      </form>
+
+      <!-- Vocabulary Toolbar: Count & Delete All with Inline Confirmation -->
+      <div class="px-4 py-2.5 bg-stone-900 border-b border-stone-800 flex items-center justify-between gap-2">
+        <div class="text-xs font-semibold text-stone-300">
+          คำศัพท์ทั้งหมด: <span id="vocabCountLabel" class="text-amber-400 font-bold">0</span> คำ
+        </div>
+
+        <div id="deleteAllNormalGroup">
+          <button type="button" id="deleteAllBtn" onclick="showDeleteAllConfirm()"
+            class="px-3 py-1.5 rounded-xl bg-red-950/70 hover:bg-red-900/90 border border-red-500/40 text-red-200 text-xs font-semibold transition disabled:opacity-35 disabled:pointer-events-none">
+            🗑️ ลบคำศัพท์ทั้งหมด
+          </button>
+        </div>
+
+        <div id="deleteAllConfirmGroup" class="hidden items-center gap-1.5">
+          <span class="text-[11px] text-red-300 font-semibold">ยืนยันลบทั้งหมด?</span>
+          <button type="button" onclick="confirmDeleteAllVocab()"
+            class="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition">
+            ยืนยัน
+          </button>
+          <button type="button" onclick="hideDeleteAllConfirm()"
+            class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-semibold transition">
+            ยกเลิก
+          </button>
+        </div>
+      </div>
+
+      <!-- Existing Vocab List -->
+      <div id="vocabListContainer" class="p-4 overflow-y-auto space-y-2 flex-1">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Toast Notification -->
+  <div id="toastBox" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300">
+    <div id="toastMessage" class="px-4 py-2 rounded-full bg-stone-900/95 border border-amber-400/60 text-amber-200 text-xs sm:text-sm font-semibold shadow-xl">
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. DATA & STATE MANAGEMENT
+     * ============================================================================
+     */
+    const STORAGE_KEY_MISSIONS = 'wuxia_chinese_missions_v2';
+    const STORAGE_KEY_BOSS = 'wuxia_chinese_boss_v2';
+    const DEFAULT_BOSS_IMAGE = '';
+
+    const DEFAULT_MISSIONS = [
+      { id: 1, mode: 'translate', thai: 'สวัสดี', chinese: '你好', pinyin: 'Nǐ hǎo' },
+      { id: 2, mode: 'read', thai: 'วันนี้อากาศดีมาก', chinese: '今天天气很好', pinyin: 'Jīntiān tiānqì hěn hǎo' },
+      { id: 3, mode: 'translate', thai: 'ฉันรักคุณ', chinese: '我爱你', pinyin: 'Wǒ ài nǐ' },
+      { id: 4, mode: 'read', thai: 'ยินดีที่ได้รู้จักคุณ', chinese: '很高兴认识你', pinyin: 'Hěn gāoxìng rènshi nǐ' },
+      { id: 5, mode: 'translate', thai: 'ขอบคุณมาก', chinese: '非常感谢', pinyin: 'Fēicháng gǎnxiè' },
+      { id: 6, mode: 'read', thai: 'ขอให้คุณมีความสุขทุกวัน', chinese: '祝你天天开心', pinyin: 'Zhù nǐ tiāntiān kāixīn' },
+      { id: 7, mode: 'translate', thai: 'สบายดีไหม', chinese: '你好吗', pinyin: 'Nǐ hǎo ma' },
+      { id: 8, mode: 'read', thai: 'สู้ๆ นะ คุณทำได้แน่นอน', chinese: '加油你可以的', pinyin: 'Jiāyóu nǐ kěyǐ de' },
+      { id: 9, mode: 'translate', thai: 'ฉันชอบเรียนภาษาจีน', chinese: '我喜欢学汉语', pinyin: 'Wǒ xǐhuan xué Hànyǔ' }
+    ];
+
+    const STAGE_TEMPLATES = [
+      { title: 'ผู้คุมด่านทดสอบสำเนียงจีน', maxHp: 100, idleQuote: 'พร้อมแล้วนะ! พูดภาษาจีนให้ถูกต้องเพื่อโจมตี' },
+      { title: 'ยอดฝีมือแห่งหอคัมภีร์อักษร', maxHp: 125, idleQuote: 'ด่านที่สองแล้ว! ระวังพลังปราณของข้าให้ดี' },
+      { title: 'จ้าวสำนักผู้เชี่ยวชาญภาษาจีน', maxHp: 150, idleQuote: 'ด่านสุดท้าย! เปล่งเสียงภาษาจีนให้ก้องยุทธภพ!' }
+    ];
+
+    let missions = [];
+    let bossConfig = {
+      name: 'ครูจีน',
+      imageSrc: DEFAULT_BOSS_IMAGE
+    };
+
+    let currentMissionIdx = 0;
+    let currentBossStageIdx = 0;
+    let bossHp = STAGE_TEMPLATES[0].maxHp;
+    let currentMood = 'idle'; // 'idle' | 'angry' | 'hit' | 'defeated'
+    let combo = 0;
+    let maxCombo = 0;
+    let totalScore = 0;
+    let hintVisible = false;
+    let sfxEnabled = true;
+    let isListening = false;
+    let recognition = null;
+    let attackLock = false;
+    let moodResetTimer = null;
+
+    /**
+     * ============================================================================
+     * 2. WEB AUDIO API SOUND SYNTHESIZER
+     * ============================================================================
+     */
+    const AudioEngine = {
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+      playSlashAndHit() {
+        if (!sfxEnabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+
+        const bufferSize = this.ctx.sampleRate * 0.25;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1800, now);
+        filter.frequency.exponentialRampToValueAtTime(350, now + 0.24);
+
+        const noiseGain = this.ctx.createGain();
+        noiseGain.gain.setValueAtTime(0.45, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.01, now + 0.24);
+
+        noise.connect(filter);
+        filter.connect(noiseGain);
+        noiseGain.connect(this.ctx.destination);
+        noise.start(now);
+
+        const osc = this.ctx.createOscillator();
+        const oscGain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(160, now + 0.05);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.32);
+
+        oscGain.gain.setValueAtTime(0.6, now + 0.05);
+        oscGain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+
+        osc.connect(oscGain);
+        oscGain.connect(this.ctx.destination);
+        osc.start(now + 0.05);
+        osc.stop(now + 0.36);
+
+        const bell = this.ctx.createOscillator();
+        const bellGain = this.ctx.createGain();
+        bell.type = 'sine';
+        bell.frequency.setValueAtTime(1318.5, now + 0.06);
+        bellGain.gain.setValueAtTime(0.22, now + 0.06);
+        bellGain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        bell.connect(bellGain);
+        bellGain.connect(this.ctx.destination);
+        bell.start(now + 0.06);
+        bell.stop(now + 0.46);
+      },
+      playAngryBuzz() {
+        if (!sfxEnabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(145, now);
+        osc.frequency.linearRampToValueAtTime(105, now + 0.22);
+
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      },
+      playVictoryGong() {
+        if (!sfxEnabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const freqs = [261.63, 329.63, 392.00, 523.25];
+        freqs.forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.25, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 1.4);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 1.45);
+        });
+      }
+    };
+
+    function toggleSfx() {
+      sfxEnabled = !sfxEnabled;
+      const btn = document.getElementById('sfxToggleBtn');
+      btn.textContent = sfxEnabled ? '🔔' : '🔕';
+      showToast(sfxEnabled ? 'เปิดเสียงเอฟเฟกต์ต่อสู้แล้ว' : 'ปิดเสียงเอฟเฟกต์แล้ว');
+    }
+
+    /**
+     * ============================================================================
+     * 3. STORAGE PERSISTENCE
+     * ============================================================================
+     */
+    function loadStateFromStorage() {
+      try {
+        const savedMissions = localStorage.getItem(STORAGE_KEY_MISSIONS);
+        if (savedMissions !== null) {
+          const parsed = JSON.parse(savedMissions);
+          if (Array.isArray(parsed)) {
+            missions = parsed;
+          } else {
+            missions = [...DEFAULT_MISSIONS];
+          }
+        } else {
+          missions = [...DEFAULT_MISSIONS];
+        }
+      } catch (e) {
+        missions = [...DEFAULT_MISSIONS];
+      }
+
+      try {
+        const savedBoss = localStorage.getItem(STORAGE_KEY_BOSS);
+        if (savedBoss) {
+          const parsedBoss = JSON.parse(savedBoss);
+          if (parsedBoss && typeof parsedBoss.name === 'string' && parsedBoss.name.trim()) {
+            bossConfig.name = parsedBoss.name.trim();
+          }
+          if (parsedBoss && typeof parsedBoss.imageSrc === 'string' && parsedBoss.imageSrc.trim()) {
+            bossConfig.imageSrc = parsedBoss.imageSrc;
+          }
+        }
+      } catch (e) {
+        // Keep default boss config
+      }
+    }
+
+    function saveMissionsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_MISSIONS, JSON.stringify(missions));
+      } catch (e) {
+        console.warn('Could not save missions to localStorage', e);
+      }
+    }
+
+    function saveBossToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_BOSS, JSON.stringify(bossConfig));
+      } catch (e) {
+        console.warn('Could not save boss settings to localStorage', e);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 4. BOSS EMOTION & ARENA RENDERING
+     * ============================================================================
+     */
+    function getStageInfo() {
+      return STAGE_TEMPLATES[currentBossStageIdx % STAGE_TEMPLATES.length];
+    }
+
+    function applyBossArt() {
+      const c = bossConfig.imageSrc || '';
+      const custom = /^(data:image\/|https?:)/.test(c);
+      const img = document.getElementById('bossPortraitImg');
+      const svg = document.getElementById('bossSvg');
+      if (custom) { img.src = c; img.style.display = 'block'; svg.style.display = 'none'; }
+      else { img.removeAttribute('src'); img.style.display = 'none'; svg.style.display = 'block'; }
+    }
+
+    function setBossMood(mood, customQuote = '') {
+      currentMood = mood;
+      const stage = getStageInfo();
+      const wrapper = document.getElementById('bossSpriteWrapper');
+      const frameRing = document.getElementById('bossFrameRing');
+      const tint = document.getElementById('bossEmotionTint');
+      const aura = document.getElementById('bossAura');
+      const badge = document.getElementById('bossMoodBadge');
+      const dialogue = document.getElementById('bossDialogue');
+
+      const angerBadge = document.getElementById('emotionBadgeTopRight');
+      const steamL = document.getElementById('emotionSteamLeft');
+      const steamR = document.getElementById('emotionSteamRight');
+      const sweatL = document.getElementById('emotionSweatLeft');
+      const dizzyTop = document.getElementById('emotionDizzyTop');
+
+      // Reset transient emotional markers
+      angerBadge.classList.add('hidden');
+      steamL.classList.add('hidden');
+      steamR.classList.add('hidden');
+      sweatL.classList.add('hidden');
+      dizzyTop.classList.add('hidden');
+      wrapper.classList.remove('boss-idle', 'boss-angry', 'boss-hit');
+
+      const isLowHp = bossHp > 0 && bossHp < stage.maxHp * 0.5;
+      const art = mood === 'hit' ? 'hit' : mood === 'defeated' ? 'defeated' : (mood === 'angry' || isLowHp) ? 'angry' : 'idle';
+      document.getElementById('bossSvg').dataset.mood = art;
+
+      if (mood === 'hit') {
+        void wrapper.offsetWidth;
+        wrapper.classList.add('boss-hit');
+        frameRing.className = 'w-full h-full rounded-full p-1 bg-gradient-to-tr from-yellow-200 via-amber-400 to-red-600 shadow-[0_0_32px_rgba(251,191,36,0.85)] transition-all duration-200 relative';
+        tint.className = 'absolute inset-0 bg-amber-300/25 pointer-events-none transition-opacity duration-200 opacity-100';
+        sweatL.classList.remove('hidden');
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/30 text-amber-200 border border-amber-300/60';
+        badge.textContent = 'โดนโจมตี! 💥';
+        dialogue.textContent = customQuote || `"อ๊าก! ${bossConfig.name} โดนพลังภาษาจีนเข้าเต็มๆ!"`;
+      } else if (mood === 'defeated') {
+        wrapper.classList.add('boss-idle');
+        dizzyTop.classList.remove('hidden');
+        frameRing.className = 'w-full h-full rounded-full p-1 bg-gradient-to-tr from-emerald-500 via-amber-300 to-yellow-200 shadow-[0_0_28px_rgba(16,185,129,0.65)] transition-all duration-300 relative';
+        tint.className = 'absolute inset-0 bg-emerald-400/15 pointer-events-none transition-opacity duration-300 opacity-100';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-900/70 text-emerald-200 border border-emerald-400/50';
+        badge.textContent = 'ยอมจำนน 💫';
+        dialogue.textContent = customQuote || `"ยอดเยี่ยมมาก! ${bossConfig.name} ขอยอมรับฝีมือเจ้า!"`;
+      } else if (mood === 'angry' || isLowHp) {
+        wrapper.classList.add('boss-angry');
+        angerBadge.textContent = '💢';
+        angerBadge.classList.remove('hidden');
+        steamL.classList.remove('hidden');
+        steamR.classList.remove('hidden');
+        frameRing.className = 'w-full h-full rounded-full p-1 bg-gradient-to-tr from-red-900 via-red-500 to-orange-400 shadow-[0_0_30px_rgba(239,68,68,0.85)] transition-all duration-300 relative';
+        tint.className = 'absolute inset-0 bg-red-600/25 pointer-events-none transition-opacity duration-300 opacity-100';
+        aura.className = 'absolute inset-0 bg-[radial-gradient(circle_at_50%_55%,rgba(239,68,68,0.42),transparent_70%)] pointer-events-none transition-all duration-300';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-900/90 text-red-200 border border-red-400/60';
+        badge.textContent = 'เกรี้ยวกราด! 💢';
+        dialogue.textContent = customQuote || `"ฮึ่ม! ${bossConfig.name} เริ่มเอาจริงแล้วนะ ตั้งใจพูดให้ชัด!"`;
+      } else {
+        wrapper.classList.add('boss-idle');
+        frameRing.className = 'w-full h-full rounded-full p-1 bg-gradient-to-tr from-red-700 via-amber-400 to-yellow-200 shadow-[0_0_24px_rgba(245,158,11,0.45)] transition-all duration-300 relative';
+        tint.className = 'absolute inset-0 bg-transparent pointer-events-none transition-opacity duration-300 opacity-0';
+        aura.className = 'absolute inset-0 bg-[radial-gradient(circle_at_50%_55%,rgba(245,158,11,0.22),transparent_70%)] pointer-events-none transition-all duration-300';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-900/70 text-amber-200 border border-amber-500/40';
+        badge.textContent = 'รอรับคำท้า ⚔️';
+        dialogue.textContent = customQuote || `"${bossConfig.name}: ${stage.idleQuote}"`;
+      }
+    }
+
+    function renderBoss() {
+      const stage = getStageInfo();
+      document.getElementById('bossName').textContent = bossConfig.name;
+      document.getElementById('bossTitle').textContent = `${stage.title} • ด่านที่ ${currentBossStageIdx + 1}`;
+      applyBossArt();
+      document.getElementById('bossPortraitImg').alt = bossConfig.name;
+
+      const nameInput = document.getElementById('bossNameInput');
+      if (nameInput && document.activeElement !== nameInput) {
+        nameInput.value = bossConfig.name;
+      }
+
+      updateBossHpUI();
+      if (bossHp <= 0) {
+        setBossMood('defeated');
+      } else if (bossHp < stage.maxHp * 0.5) {
+        setBossMood('angry');
+      } else {
+        setBossMood('idle');
+      }
+    }
+
+    function updateBossHpUI() {
+      const stage = getStageInfo();
+      const clampedHp = Math.max(0, bossHp);
+      const pct = (clampedHp / stage.maxHp) * 100;
+      document.getElementById('bossHpText').textContent = `${clampedHp} / ${stage.maxHp}`;
+      document.getElementById('bossHpBar').style.width = `${pct}%`;
+      document.getElementById('comboCount').textContent = `${combo}x`;
+    }
+
+    function updateBossName(val) {
+      const trimmed = (val || '').trim();
+      bossConfig.name = trimmed || 'ครูจีน';
+      saveBossToStorage();
+      renderBoss();
+    }
+
+    function handleCustomBossImage(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        if (e.target && typeof e.target.result === 'string') {
+          bossConfig.imageSrc = e.target.result;
+          saveBossToStorage();
+          renderBoss();
+          showToast(`อัปเดตรูปของ ${bossConfig.name} เรียบร้อยแล้ว`);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    /**
+     * ============================================================================
+     * 5. MISSION RENDERING & EMPTY STATE (无字天书)
+     * ============================================================================
+     */
+    function syncEmptyStateUI() {
+      const hasVocab = missions.length > 0;
+      const activeView = document.getElementById('activeMissionView');
+      const emptyView = document.getElementById('emptyVocabView');
+      const micBtn = document.getElementById('micBtn');
+      const simBtn = document.getElementById('simPassBtn');
+      const audioBtn = document.getElementById('audioBtn');
+      const hintBtn = document.getElementById('hintBtn');
+      const skipBtn = document.getElementById('skipBtn');
+
+      if (!hasVocab) {
+        if (isListening && recognition) {
+          try { recognition.stop(); } catch (e) {}
+        }
+        activeView.classList.add('hidden');
+        emptyView.classList.remove('hidden');
+        emptyView.classList.add('flex');
+        micBtn.disabled = true;
+        simBtn.disabled = true;
+        audioBtn.disabled = true;
+        hintBtn.disabled = true;
+        skipBtn.disabled = true;
+        document.getElementById('missionCounter').textContent = 'ภารกิจที่ 0 / 0';
+        document.getElementById('micStatusText').textContent = 'รอเพิ่มคำศัพท์ในคัมภีร์';
+      } else {
+        activeView.classList.remove('hidden');
+        emptyView.classList.add('hidden');
+        emptyView.classList.remove('flex');
+        micBtn.disabled = false;
+        simBtn.disabled = false;
+        audioBtn.disabled = false;
+        hintBtn.disabled = false;
+        skipBtn.disabled = false;
+      }
+    }
+
+    function renderMission() {
+      syncEmptyStateUI();
+      if (missions.length === 0) return;
+
+      if (currentMissionIdx >= missions.length) currentMissionIdx = 0;
+      const m = missions[currentMissionIdx];
+      hintVisible = false;
+      attackLock = false;
+
+      document.getElementById('missionCounter').textContent = `ภารกิจที่ ${currentMissionIdx + 1} / ${missions.length}`;
+      document.getElementById('heardText').textContent = '-';
+
+      const modeBadge = document.getElementById('modeBadge');
+      const promptMain = document.getElementById('promptMain');
+      const promptSubHint = document.getElementById('promptSubHint');
+
+      if (m.mode === 'translate') {
+        modeBadge.textContent = '🗣️ แปลประโยคนี้เป็นภาษาจีน';
+        modeBadge.className = 'text-xs font-semibold px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/35';
+        promptMain.textContent = m.thai;
+        promptMain.className = 'text-3xl sm:text-4xl font-extrabold text-amber-100 tracking-wide leading-snug drop-shadow';
+        promptSubHint.innerHTML = `<span class="text-stone-400">นึกคำศัพท์จีนแล้วกดไมค์พูด (กด 💡 ดูคำตอบได้)</span>`;
+      } else {
+        modeBadge.textContent = '📖 อ่านออกเสียงประโยคจีนนี้';
+        modeBadge.className = 'text-xs font-semibold px-3 py-1 rounded-full bg-red-500/20 text-red-200 border border-red-500/40';
+        promptMain.textContent = m.chinese;
+        promptMain.className = 'text-3xl sm:text-4xl font-extrabold text-amber-200 font-zh-serif tracking-wider leading-snug drop-shadow';
+        promptSubHint.innerHTML = `<span class="text-stone-400">อ่านออกเสียงให้ชัดเจนเพื่อโจมตี ${bossConfig.name}</span>`;
+      }
+    }
+
+    function toggleHintAnswer() {
+      if (missions.length === 0) return;
+      const m = missions[currentMissionIdx];
+      hintVisible = !hintVisible;
+      const box = document.getElementById('promptSubHint');
+
+      if (hintVisible) {
+        box.innerHTML = `
+          <div class="px-3 py-1.5 rounded-xl bg-amber-950/60 border border-amber-500/40 inline-block">
+            <span class="text-amber-300 font-zh-serif font-bold text-base mr-1.5">${m.chinese}</span>
+            <span class="text-amber-200/90 text-xs font-medium">(${m.pinyin})</span>
+            <div class="text-[11px] text-stone-300 mt-0.5">แปลว่า: ${m.thai}</div>
+          </div>
+        `;
+      } else {
+        box.innerHTML = `<span class="text-stone-400">กดปุ่มไมโครโฟนด้านล่างแล้วเปล่งเสียง</span>`;
+      }
+    }
+
+    function playModelAudio() {
+      if (missions.length === 0) return;
+      const m = missions[currentMissionIdx];
+      if (!('speechSynthesis' in window)) {
+        showToast('เบราว์เซอร์นี้ไม่รองรับเสียงสังเคราะห์');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(m.chinese);
+      utter.lang = 'zh-CN';
+      utter.rate = 0.85;
+      window.speechSynthesis.speak(utter);
+      showToast(`🔊 กำลังอ่าน: ${m.chinese}`);
+    }
+
+    function skipMission() {
+      if (missions.length === 0) return;
+      combo = 0;
+      updateBossHpUI();
+      currentMissionIdx = (currentMissionIdx + 1) % missions.length;
+      renderMission();
+
+      AudioEngine.playAngryBuzz();
+      setBossMood('angry', `"อ้าว! ข้ามข้อไปซะแล้ว ${bossConfig.name} เกรี้ยวกราดแล้วนะ!"`);
+      clearTimeout(moodResetTimer);
+      moodResetTimer = setTimeout(() => {
+        if (currentMood === 'angry' && bossHp > 0) {
+          setBossMood(bossHp < getStageInfo().maxHp * 0.5 ? 'angry' : 'idle');
+        }
+      }, 2200);
+      showToast('ข้ามข้อแล้ว (คอมโบรีเซ็ต)');
+    }
+
+    /**
+     * ============================================================================
+     * 6. WEB SPEECH API (CHINESE VOICE RECOGNITION)
+     * ============================================================================
+     */
+    function setupSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) return;
+
+      recognition = new SpeechRecognition();
+      recognition.lang = 'zh-CN';
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 3;
+
+      recognition.onstart = () => {
+        isListening = true;
+        updateMicVisualState(true);
+      };
+
+      recognition.onresult = (event) => {
+        if (attackLock || missions.length === 0) return;
+
+        let combinedTranscript = '';
+        const candidates = [];
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const res = event.results[i];
+          combinedTranscript += res[0].transcript;
+          for (let j = 0; j < res.length; j++) {
+            candidates.push(res[j].transcript);
+          }
+        }
+
+        const cleanDisplay = combinedTranscript.replace(/[。，！？、\s]/g, '');
+        if (cleanDisplay) {
+          document.getElementById('heardText').textContent = cleanDisplay;
+        }
+
+        const targetClean = normalizeChinese(missions[currentMissionIdx].chinese);
+        const isMatch = candidates.some(text => {
+          const heardClean = normalizeChinese(text);
+          return heardClean.includes(targetClean) || (heardClean.length >= 2 && targetClean.includes(heardClean) && heardClean.length >= targetClean.length * 0.75);
+        });
+
+        if (isMatch) {
+          attackLock = true;
+          try { recognition.stop(); } catch (e) {}
+          executeBossAttack(cleanDisplay || missions[currentMissionIdx].chinese);
+        } else if (event.results[event.results.length - 1].isFinal && cleanDisplay) {
+          AudioEngine.playAngryBuzz();
+          setBossMood('angry', `"ยังไม่ใช่คำนี้! ${bossConfig.name} ได้ยินว่า '${cleanDisplay}' ลองใหม่อีกครั้ง!"`);
+        }
+      };
+
+      recognition.onerror = (event) => {
+        isListening = false;
+        updateMicVisualState(false);
+        if (event.error === 'not-allowed') {
+          showToast('กรุณาอนุญาตการใช้ไมโครโฟน หรือกดปุ่ม "⚡ จำลองพูดผ่าน"');
+        } else if (event.error !== 'aborted') {
+          AudioEngine.playAngryBuzz();
+          setBossMood('angry', `"ไม่ได้ยินเสียงเลย! ลองพูดดังและชัดเจนกว่านี้หน่อย!"`);
+        }
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        updateMicVisualState(false);
+      };
+    }
+
+    function normalizeChinese(str) {
+      return (str || '').replace(/[。，！？、；：“”‘’（）\s.,!?]/g, '').trim();
+    }
+
+    function toggleRecognition() {
+      if (missions.length === 0) {
+        showToast('กรุณาเพิ่มคำศัพท์ก่อนเริ่มฝึกพูด');
+        return;
+      }
+      AudioEngine.init();
+      if (!recognition) {
+        showToast('อุปกรณ์นี้ไม่รองรับไมค์เว็บ กดปุ่ม "⚡ จำลองพูดผ่าน" เพื่อเล่นได้');
+        return;
+      }
+
+      if (isListening) {
+        try { recognition.stop(); } catch (e) {}
+      } else {
+        try {
+          document.getElementById('heardText').textContent = '...';
+          recognition.start();
+        } catch (e) {
+          try { recognition.stop(); } catch (err) {}
+        }
+      }
+    }
+
+    function updateMicVisualState(listening) {
+      const micBtn = document.getElementById('micBtn');
+      const statusText = document.getElementById('micStatusText');
+      const outerRing = document.getElementById('micOuterRing');
+
+      if (missions.length === 0) return;
+
+      if (listening) {
+        micBtn.classList.add('mic-listening');
+        outerRing.classList.remove('rune-ring');
+        outerRing.classList.add('rune-ring-fast', 'text-red-400');
+        statusText.textContent = '🔥 กำลังฟังเสียงภาษาจีน...';
+        statusText.className = 'text-xs sm:text-sm font-bold text-red-400 mt-1 animate-pulse';
+      } else {
+        micBtn.classList.remove('mic-listening');
+        outerRing.classList.remove('rune-ring-fast', 'text-red-400');
+        outerRing.classList.add('rune-ring');
+        statusText.textContent = 'แตะเพื่อร่ายคาถา (พูดจีน)';
+        statusText.className = 'text-xs sm:text-sm font-bold text-amber-300 mt-1';
+      }
+    }
+
+    function simulateCorrectSpeech() {
+      if (attackLock || missions.length === 0) return;
+      AudioEngine.init();
+      attackLock = true;
+      const target = missions[currentMissionIdx].chinese;
+      document.getElementById('heardText').textContent = target;
+      executeBossAttack(target);
+    }
+
+    /**
+     * ============================================================================
+     * 7. COMBAT ANIMATIONS & BOSS DAMAGE LOGIC
+     * ============================================================================
+     */
+    function executeBossAttack(spokenText) {
+      clearTimeout(moodResetTimer);
+      combo += 1;
+      if (combo > maxCombo) maxCombo = combo;
+
+      const baseDamage = 25;
+      const bonusDamage = (combo - 1) * 5;
+      const totalDamage = baseDamage + bonusDamage;
+      totalScore += totalDamage * 10;
+
+      bossHp = Math.max(0, bossHp - totalDamage);
+      updateBossHpUI();
+      AudioEngine.playSlashAndHit();
+      triggerCombatFX(totalDamage, combo);
+
+      if (bossHp <= 0) {
+        setBossMood('defeated', `"เก่งมาก! ${bossConfig.name} ยอมแพ้ให้พลังภาษาจีนของเจ้าแล้ว!"`);
+      } else {
+        setBossMood('hit', `"โอย! สำเนียง '${spokenText}' โดนเต็มๆ เลย!"`);
+        moodResetTimer = setTimeout(() => {
+          if (bossHp > 0) {
+            setBossMood(bossHp < getStageInfo().maxHp * 0.5 ? 'angry' : 'idle');
+          }
+        }, 900);
+      }
+
+      setTimeout(() => {
+        if (bossHp <= 0) {
+          openVictoryModal();
+        } else {
+          currentMissionIdx = (currentMissionIdx + 1) % missions.length;
+          renderMission();
+        }
+      }, 1150);
+    }
+
+    function triggerCombatFX(damage, currentCombo) {
+      const fxLayer = document.getElementById('fxLayer');
+      const appShell = document.getElementById('appShell');
+      const comboBadge = document.getElementById('comboBadge');
+
+      appShell.classList.remove('shake-screen');
+      void appShell.offsetWidth;
+      appShell.classList.add('shake-screen');
+
+      comboBadge.classList.add('scale-125');
+      setTimeout(() => comboBadge.classList.remove('scale-125'), 250);
+
+      const slashEl = document.createElement('div');
+      slashEl.className = 'slash-effect absolute pointer-events-none';
+      slashEl.innerHTML = `
+        <svg width="210" height="210" viewBox="0 0 200 200">
+          <defs>
+            <linearGradient id="qiBeam" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#ef4444" stop-opacity="0"/>
+              <stop offset="45%" stop-color="#f59e0b" stop-opacity="0.95"/>
+              <stop offset="80%" stop-color="#fef08a" stop-opacity="1"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="M15,175 Q95,95 185,15 Q115,115 35,185 Z" fill="url(#qiBeam)"/>
+          <path d="M25,165 L175,25" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      `;
+      fxLayer.appendChild(slashEl);
+      setTimeout(() => slashEl.remove(), 600);
+
+      const dmgEl = document.createElement('div');
+      dmgEl.className = 'damage-popup absolute z-30 text-center pointer-events-none select-none';
+      const labelText = currentCombo > 1 ? `-${damage} COMBO!` : `-${damage} CRITICAL!`;
+      dmgEl.innerHTML = `
+        <div class="text-2xl sm:text-3xl font-black text-amber-300 drop-shadow-[0_2px_8px_rgba(220,38,38,0.95)] tracking-tight">
+          ${labelText}
+        </div>
+        <div class="text-xs font-bold text-emerald-300 bg-stone-950/85 px-2 py-0.5 rounded-full border border-emerald-400/40 inline-block">
+          โจมตีสำเร็จ!
+        </div>
+      `;
+      fxLayer.appendChild(dmgEl);
+      setTimeout(() => dmgEl.remove(), 1150);
+    }
+
+    /**
+     * ============================================================================
+     * 8. VICTORY MODAL & GOLDEN FIREWORKS
+     * ============================================================================
+     */
+    let fireworksAnimId = null;
+
+    function openVictoryModal() {
+      AudioEngine.playVictoryGong();
+      document.getElementById('victoryBossName').textContent = `เจ้าได้พิชิตด่านของ ${bossConfig.name} สำเร็จแล้ว!`;
+      document.getElementById('victoryMaxCombo').textContent = `${maxCombo}x`;
+      document.getElementById('victoryScore').textContent = totalScore.toLocaleString();
+
+      const modal = document.getElementById('victoryModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      startFireworks();
+    }
+
+    function nextBossStage() {
+      stopFireworks();
+      const modal = document.getElementById('victoryModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+
+      currentBossStageIdx += 1;
+      bossHp = getStageInfo().maxHp;
+
+      if (missions.length > 0) {
+        currentMissionIdx = (currentMissionIdx + 1) % missions.length;
+      }
+      renderBoss();
+      renderMission();
+    }
+
+    function startFireworks() {
+      const canvas = document.getElementById('fireworksCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+
+      const particles = [];
+      const colors = ['#fbbf24', '#f59e0b', '#ef4444', '#fef08a', '#fb7185'];
+
+      function createBurst() {
+        const cx = Math.random() * canvas.width;
+        const cy = Math.random() * (canvas.height * 0.65);
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        for (let i = 0; i < 28; i++) {
+          const angle = (Math.PI * 2 * i) / 28;
+          const speed = 1.2 + Math.random() * 2.8;
+          particles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            color
+          });
+        }
+      }
+
+      createBurst();
+      let frameCount = 0;
+
+      function animate() {
+        frameCount++;
+        if (frameCount % 32 === 0) createBurst();
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.04;
+          p.alpha -= 0.018;
+
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 2.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        fireworksAnimId = requestAnimationFrame(animate);
+      }
+
+      animate();
+    }
+
+    function stopFireworks() {
+      if (fireworksAnimId) {
+        cancelAnimationFrame(fireworksAnimId);
+        fireworksAnimId = null;
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 9. VOCABULARY MANAGER (ADD, SINGLE DELETE, DELETE ALL WITH CONFIRM, RESET)
+     * ============================================================================
+     */
+    function openVocabModal() {
+      hideDeleteAllConfirm();
+      document.getElementById('bossNameInput').value = bossConfig.name;
+      renderVocabList();
+      const modal = document.getElementById('vocabModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeVocabModal() {
+      hideDeleteAllConfirm();
+      const modal = document.getElementById('vocabModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function showDeleteAllConfirm() {
+      if (missions.length === 0) return;
+      document.getElementById('deleteAllNormalGroup').classList.add('hidden');
+      const confirmGroup = document.getElementById('deleteAllConfirmGroup');
+      confirmGroup.classList.remove('hidden');
+      confirmGroup.classList.add('flex');
+    }
+
+    function hideDeleteAllConfirm() {
+      document.getElementById('deleteAllNormalGroup').classList.remove('hidden');
+      const confirmGroup = document.getElementById('deleteAllConfirmGroup');
+      confirmGroup.classList.add('hidden');
+      confirmGroup.classList.remove('flex');
+    }
+
+    function confirmDeleteAllVocab() {
+      missions = [];
+      currentMissionIdx = 0;
+      combo = 0;
+      saveMissionsToStorage();
+      hideDeleteAllConfirm();
+      renderVocabList();
+      renderMission();
+      updateBossHpUI();
+      showToast('ลบคำศัพท์ทั้งหมดแล้ว คุณครูสามารถตั้งคำศัพท์ใหม่ได้เลย');
+    }
+
+    function renderVocabList() {
+      const container = document.getElementById('vocabListContainer');
+      const countLabel = document.getElementById('vocabCountLabel');
+      const deleteAllBtn = document.getElementById('deleteAllBtn');
+
+      countLabel.textContent = missions.length;
+      deleteAllBtn.disabled = missions.length === 0;
+
+      if (missions.length === 0) {
+        container.innerHTML = `
+          <div class="text-center text-stone-400 text-xs sm:text-sm py-8 px-4 rounded-2xl border border-dashed border-stone-800 bg-stone-950/50">
+            <div class="font-zh-calligraphy text-2xl text-amber-400/70 mb-1">无字天书</div>
+            ยังไม่มีคำศัพท์ในคัมภีร์ กรอกฟอร์มด้านบนเพื่อสร้างโจทย์ของคุณครูได้เลย
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = missions.map((m, index) => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-stone-950/90 border border-stone-800 hover:border-amber-500/30 transition">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[10px] px-2 py-0.5 rounded bg-stone-800 text-amber-300 font-semibold">
+                ${m.mode === 'translate' ? 'แปลไทย➔จีน' : 'อ่านจีน'}
+              </span>
+              <span class="text-base font-bold text-amber-100 font-zh-serif">${m.chinese}</span>
+              <span class="text-xs text-amber-400/80">${m.pinyin}</span>
+            </div>
+            <div class="text-xs text-stone-400 truncate mt-0.5">คำแปล: ${m.thai}</div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="jumpToMission(${index})" title="เลือกเล่นข้อนี้"
+              class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 text-xs font-semibold">
+              เล่น
+            </button>
+            <button onclick="deleteVocab(${index})" title="ลบโจทย์นี้"
+              class="p-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/80 text-red-300 text-xs">
+              🗑️
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handleAddVocab(event) {
+      event.preventDefault();
+      const mode = document.getElementById('newMode').value;
+      const chinese = document.getElementById('newChinese').value.trim();
+      const pinyin = document.getElementById('newPinyin').value.trim();
+      const thai = document.getElementById('newThai').value.trim();
+
+      if (!chinese || !pinyin || !thai) return;
+
+      missions.push({
+        id: Date.now(),
+        mode,
+        chinese,
+        pinyin,
+        thai
+      });
+
+      saveMissionsToStorage();
+      renderVocabList();
+      renderMission();
+
+      document.getElementById('newChinese').value = '';
+      document.getElementById('newPinyin').value = '';
+      document.getElementById('newThai').value = '';
+      showToast(`เพิ่มโจทย์ "${chinese}" เรียบร้อยแล้ว!`);
+    }
+
+    function deleteVocab(index) {
+      if (index < 0 || index >= missions.length) return;
+      missions.splice(index, 1);
+      if (currentMissionIdx >= missions.length) {
+        currentMissionIdx = 0;
+      }
+      saveMissionsToStorage();
+      renderVocabList();
+      renderMission();
+      showToast('ลบโจทย์เรียบร้อยแล้ว');
+    }
+
+    function jumpToMission(index) {
+      if (index < 0 || index >= missions.length) return;
+      currentMissionIdx = index;
+      renderMission();
+      closeVocabModal();
+      showToast(`เริ่มภารกิจที่ ${index + 1}`);
+    }
+
+    function resetDefaultVocab() {
+      missions = [...DEFAULT_MISSIONS];
+      currentMissionIdx = 0;
+      saveMissionsToStorage();
+      hideDeleteAllConfirm();
+      renderVocabList();
+      renderMission();
+      showToast('คืนค่าโจทย์เริ่มต้นทั้งหมดแล้ว');
+    }
+
+    /**
+     * ============================================================================
+     * 10. TOAST NOTIFICATION & BOOTSTRAP
+     * ============================================================================
+     */
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      const text = document.getElementById('toastMessage');
+      text.textContent = msg;
+      box.classList.remove('opacity-0', '-translate-y-2');
+      box.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100', 'translate-y-0');
+        box.classList.add('opacity-0', '-translate-y-2');
+      }, 2400);
+    }
+
+    window.onload = function () {
+      loadStateFromStorage();
+      setupSpeechRecognition();
+      renderBoss();
+      renderMission();
+    };
+  </script>
+</body>
+</html>
