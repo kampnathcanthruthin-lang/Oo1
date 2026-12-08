@@ -195,6 +195,51 @@
     ::-webkit-scrollbar { width: 6px; }
     ::-webkit-scrollbar-track { background: #1c1917; }
     ::-webkit-scrollbar-thumb { background: #78350f; border-radius: 99px; }
+
+    /* ===== Boss arena redesign: ใบหน้าคงเดิม อารมณ์แสดงผ่านกรอบ แสง และสัญลักษณ์ ===== */
+    #bossEmotionTint{display:none}
+    @keyframes bossHit{0%{transform:translateX(0) scale(1)}20%{transform:translateX(-14px) rotate(-5deg) scale(.94)}
+      45%{transform:translateX(12px) rotate(4deg) scale(1.04)}70%{transform:translateX(-6px) rotate(-2deg)}100%{transform:translateX(0) scale(1)}}
+    .boss-hit{filter:none!important}
+    .arena{padding:14px 14px 16px;background:
+      radial-gradient(120% 70% at 50% 0%,rgba(185,28,28,.30),transparent 60%),
+      linear-gradient(180deg,#1c1917,#0c0a09)}
+    .arena-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:10}
+    .stage{position:relative;height:208px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+    .rays{position:absolute;width:260px;height:260px;border-radius:50%;pointer-events:none;
+      background:repeating-conic-gradient(from 0deg,rgba(245,158,11,.16) 0 7deg,transparent 7deg 22deg);
+      -webkit-mask:radial-gradient(circle,#000 18%,transparent 68%);mask:radial-gradient(circle,#000 18%,transparent 68%);
+      animation:spinSlow 40s linear infinite}
+    .portrait-outer{position:absolute;width:176px;height:176px;border-radius:50%;pointer-events:none;
+      border:1px solid rgba(245,158,11,.55);box-shadow:0 0 0 6px rgba(12,10,9,.7),0 0 0 7px rgba(245,158,11,.3)}
+    #bossSpriteWrapper{width:148px;height:148px}
+    #bossSpriteWrapper>[id^="emotion"]{position:absolute}
+    #bossFrameRing{padding:5px;box-shadow:0 0 30px rgba(245,158,11,.45),0 10px 24px rgba(0,0,0,.7)}
+    .stud{position:absolute;width:10px;height:10px;background:#fbbf24;transform:rotate(45deg);
+      border:1.5px solid #78350f;box-shadow:0 0 8px rgba(251,191,36,.7);z-index:15}
+    .plaque{position:relative;z-index:12;width:max-content;max-width:92%;margin:-10px auto 0;background:#f59e0b;padding:1.5px 0;
+      clip-path:polygon(0 0,100% 0,calc(100% - 14px) 50%,100% 100%,0 100%,14px 50%);filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
+    .plaque-in{background:linear-gradient(180deg,#b91c1c,#7f1d1d);padding:5px 34px 6px;text-align:center;
+      clip-path:polygon(0 0,100% 0,calc(100% - 14px) 50%,100% 100%,0 100%,14px 50%)}
+    .hp-wrap{display:flex;align-items:center;gap:8px;margin-top:12px;position:relative;z-index:10}
+    .hp-icon{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+      background:radial-gradient(circle at 35% 30%,#ef4444,#7f1d1d);border:1.5px solid #f59e0b;color:#fde68a;
+      font-size:15px;box-shadow:0 0 10px rgba(239,68,68,.5)}
+    .hp-track{position:relative;flex:1;height:16px;border-radius:9px;background:#0c0a09;border:1.5px solid rgba(245,158,11,.65);
+      padding:2px;overflow:hidden;box-shadow:inset 0 2px 6px #000}
+    .hp-track::after{content:'';position:absolute;inset:2px;border-radius:7px;pointer-events:none;
+      background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1.5px),rgba(0,0,0,.6) calc(10% - 1.5px) 10%)}
+    #bossHpBar{position:relative;box-shadow:inset 0 3px 0 rgba(255,255,255,.28),0 0 10px rgba(239,68,68,.55)}
+    .bubble{position:relative;z-index:10;margin:14px auto 0;max-width:94%;text-align:center;font-size:12.5px;line-height:1.45;
+      color:#fde68a;background:linear-gradient(180deg,#1c1917,#0c0a09);border:1px solid rgba(245,158,11,.45);
+      border-radius:14px;padding:8px 14px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+    .bubble::before{content:'';position:absolute;top:-6px;left:50%;width:10px;height:10px;background:#1c1917;
+      border-left:1px solid rgba(245,158,11,.45);border-top:1px solid rgba(245,158,11,.45);transform:translateX(-50%) rotate(45deg)}
+    @media (prefers-reduced-motion:reduce){.rays{animation:none}}
+
+    #bossSvg .ex{display:none}
+    #bossSvg[data-mood="idle"] .ex-idle,#bossSvg[data-mood="angry"] .ex-angry,
+    #bossSvg[data-mood="hit"] .ex-hit,#bossSvg[data-mood="defeated"] .ex-defeated{display:inline}
   </style>
 </head>
 <body class="min-h-screen flex flex-col items-center justify-between selection:bg-amber-500 selection:text-stone-950">
@@ -230,89 +275,122 @@
     </header>
 
     <!-- BOSS ARENA SECTION -->
-    <section id="bossArena" class="imperial-frame rounded-2xl bg-gradient-to-b from-stone-900/95 via-red-950/35 to-stone-950/95 p-3.5 sm:p-4 mb-3 relative overflow-hidden transition-colors duration-300">
-      <!-- Dynamic Aura Background -->
+    <section id="bossArena" class="imperial-frame arena rounded-2xl mb-3 relative overflow-hidden transition-colors duration-300">
       <div id="bossAura" class="absolute inset-0 bg-[radial-gradient(circle_at_50%_55%,rgba(245,158,11,0.22),transparent_70%)] pointer-events-none transition-all duration-300"></div>
 
-      <!-- Boss Info & Combo Header -->
-      <div class="flex items-center justify-between gap-2 relative z-10 mb-2">
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <span id="bossMoodBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-900/70 text-amber-200 border border-amber-500/40">
-              รอรับคำท้า ⚔️
-            </span>
-            <h2 id="bossName" class="text-sm sm:text-base font-bold text-amber-300 tracking-wide truncate">
-              ครูจีน
-            </h2>
-          </div>
-          <p id="bossTitle" class="text-[11px] text-stone-400 truncate">อาจารย์ผู้คุมด่านวรยุทธ์อักษรจีน</p>
-        </div>
-
-        <!-- Combo Badge -->
+      <div class="arena-top">
+        <span id="bossMoodBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-900/70 text-amber-200 border border-amber-500/40">รอรับคำท้า ⚔️</span>
         <div id="comboBadge" class="px-2.5 py-1 rounded-xl bg-gradient-to-br from-amber-500/20 to-red-600/20 border border-amber-400/50 text-right shrink-0 transition-transform">
           <div class="text-[10px] text-amber-300/90 font-semibold leading-none">COMBO</div>
-          <div id="comboCount" class="text-base sm:text-lg font-extrabold text-amber-400 leading-tight">0x</div>
+          <div id="comboCount" class="text-base font-extrabold text-amber-400 leading-tight">0x</div>
         </div>
       </div>
 
-      <!-- Boss HP Bar -->
-      <div class="relative z-10 mb-2">
-        <div class="flex justify-between text-[11px] font-semibold mb-1">
-          <span class="text-red-300">พลังชีวิตครูจีน (HP)</span>
-          <span id="bossHpText" class="text-amber-200 font-mono">100 / 100</span>
-        </div>
-        <div class="w-full h-3.5 bg-stone-950 rounded-full p-0.5 border border-amber-500/40 overflow-hidden shadow-inner">
-          <div id="bossHpBar" class="h-full rounded-full bg-gradient-to-r from-red-700 via-red-500 to-amber-500 transition-all duration-500 ease-out" style="width: 100%;"></div>
-        </div>
-      </div>
-
-      <!-- Boss Circular Golden Dragon Portrait & Emotional FX Layer -->
-      <div class="relative h-36 sm:h-44 flex items-center justify-center my-1 select-none">
-        <!-- Rotating Golden Rune / Dragon Ring -->
-        <svg class="w-36 h-36 sm:w-44 sm:h-44 absolute text-amber-500/25 rune-ring pointer-events-none" viewBox="0 0 100 100">
-          <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 3"/>
-          <circle cx="50" cy="50" r="39" fill="none" stroke="currentColor" stroke-width="0.9"/>
-          <path d="M50 2 L53 8 L47 8 Z" fill="currentColor"/>
-          <path d="M50 98 L53 92 L47 92 Z" fill="currentColor"/>
-          <path d="M2 50 L8 47 L8 53 Z" fill="currentColor"/>
-          <path d="M98 50 L92 47 L92 53 Z" fill="currentColor"/>
+      <div class="stage select-none">
+        <div class="rays"></div>
+        <svg class="w-48 h-48 absolute text-amber-500/30 rune-ring pointer-events-none" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="47" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="4 3"/>
+          <path d="M50 1 L53 7 L47 7 Z M50 99 L53 93 L47 93 Z M1 50 L7 47 L7 53 Z M99 50 L93 47 L93 53 Z" fill="currentColor"/>
         </svg>
-
-        <!-- Boss Portrait Wrapper -->
-        <div id="bossSpriteWrapper" class="boss-idle relative z-10 w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center">
-          <!-- Golden Dragon Frame + Teacher Image -->
-          <div id="bossFrameRing" class="w-full h-full rounded-full p-1 bg-gradient-to-tr from-red-700 via-amber-400 to-yellow-200 shadow-[0_0_24px_rgba(245,158,11,0.45)] transition-all duration-300 relative">
+        <div class="portrait-outer"></div>
+        <i class="stud" style="top:12px"></i><i class="stud" style="bottom:12px"></i>
+        <div id="bossSpriteWrapper" class="boss-idle relative z-10 flex items-center justify-center">
+          <div id="bossFrameRing" class="w-full h-full rounded-full p-1 bg-gradient-to-tr from-red-700 via-amber-400 to-yellow-200 transition-all duration-300 relative">
             <div class="w-full h-full rounded-full overflow-hidden bg-stone-900 border-2 border-stone-950 relative">
-              <img
-                id="bossPortraitImg"
-                src="890146518_29371256099175465_1613967657224716518_n.jpg"
-                alt="ครูจีน"
-                onerror="this.onerror=null; this.src='https://placehold.co/300x300/7f1d1d/fde68a?text=%E0%B8%84%E0%B8%A3%E0%B8%B9%E0%B8%88%E0%B8%B5%E0%B8%99';"
-                class="w-full h-full object-cover object-top transition-transform duration-300"
-              />
-              <!-- Subtle Emotional Tint Overlay -->
-              <div id="bossEmotionTint" class="absolute inset-0 pointer-events-none transition-opacity duration-300 opacity-0"></div>
+              <svg id="bossSvg" data-mood="idle" viewBox="24 12 152 152" class="w-full h-full block" role="img" aria-label="อาจารย์ยุทธภพ">
+                <defs>
+                  <radialGradient id="bgG" cx="50%" cy="42%" r="70%"><stop offset="0" stop-color="#9a3412"/><stop offset="0.55" stop-color="#7f1d1d"/><stop offset="1" stop-color="#1c1917"/></radialGradient>
+                  <radialGradient id="faceG" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#f8d9b4"/><stop offset="1" stop-color="#e2ab7c"/></radialGradient>
+                  <linearGradient id="robeG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dc2626"/><stop offset="1" stop-color="#7f1d1d"/></linearGradient>
+                </defs>
+                <rect width="200" height="200" fill="url(#bgG)"/>
+                <circle cx="100" cy="92" r="66" fill="#f59e0b" opacity="0.2"/>
+                <circle cx="100" cy="92" r="66" fill="none" stroke="#fbbf24" stroke-width="1.2" opacity="0.5"/>
+                <!-- ชุดคลุม -->
+                <path d="M14 204 C22 160 58 146 100 146 C142 146 178 160 186 204Z" fill="url(#robeG)"/>
+                <path d="M84 146 L100 176 L116 146Z" fill="#fef3c7"/>
+                <path d="M66 150 L100 192 L134 150" fill="none" stroke="#fbbf24" stroke-width="6" stroke-linejoin="round"/>
+                <path d="M30 176 C50 164 70 160 82 158 M170 176 C150 164 130 160 118 158" fill="none" stroke="#fbbf24" stroke-width="2" opacity="0.7"/>
+                <!-- คอ ใบหน้า หู -->
+                <rect x="87" y="126" width="26" height="28" rx="8" fill="#d9a070"/>
+                <ellipse cx="60" cy="99" rx="6" ry="10" fill="#e2ab7c"/><ellipse cx="140" cy="99" rx="6" ry="10" fill="#e2ab7c"/>
+                <ellipse cx="100" cy="97" rx="40" ry="46" fill="url(#faceG)"/>
+                <!-- ผมและปิ่นทอง -->
+                <path d="M59 92 C54 48 78 40 100 40 C122 40 146 48 141 92 C134 72 120 62 100 62 C80 62 66 72 59 92Z" fill="#292524"/>
+                <circle cx="100" cy="30" r="13" fill="#292524"/>
+                <rect x="78" y="27" width="44" height="5" rx="2.5" fill="#fbbf24" stroke="#b45309" stroke-width="1"/>
+                <circle cx="78" cy="29.5" r="3.5" fill="#dc2626" stroke="#fbbf24"/><circle cx="122" cy="29.5" r="3.5" fill="#dc2626" stroke="#fbbf24"/>
+                <path d="M58 70 C70 60 130 60 142 70" fill="none" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+                <!-- จมูก -->
+                <path d="M100 94 L96 108 Q100 111 104 108" fill="none" stroke="#b7835a" stroke-width="2" stroke-linecap="round"/>
+                <!-- หนวดเครายาวสีขาว -->
+                <path d="M63 104 C60 142 78 178 100 190 C122 178 140 142 137 104 C130 128 116 135 100 135 C84 135 70 128 63 104Z" fill="#fafaf9" stroke="#d6d3d1" stroke-width="1.5"/>
+                <path d="M100 113 C92 104 76 106 66 116 C77 122 90 119 100 115 C110 119 123 122 134 116 C124 106 108 104 100 113Z" fill="#fff" stroke="#d6d3d1" stroke-width="1.5"/>
+
+                <!-- อารมณ์: ปกติ -->
+                <g class="ex ex-idle">
+                  <path d="M56 88 Q76 70 97 82" fill="none" stroke="#a8a29e" stroke-width="9" stroke-linecap="round"/><path d="M56 88 Q76 70 97 82" fill="none" stroke="#fafaf9" stroke-width="6" stroke-linecap="round"/>
+                  <path d="M144 88 Q124 70 103 82" fill="none" stroke="#a8a29e" stroke-width="9" stroke-linecap="round"/><path d="M144 88 Q124 70 103 82" fill="none" stroke="#fafaf9" stroke-width="6" stroke-linecap="round"/>
+                  <ellipse cx="80" cy="93" rx="5.5" ry="4" fill="#1c1917"/><ellipse cx="120" cy="93" rx="5.5" ry="4" fill="#1c1917"/>
+                  <circle cx="82" cy="91.5" r="1.4" fill="#fff"/><circle cx="122" cy="91.5" r="1.4" fill="#fff"/>
+                  <path d="M92 124 Q100 130 108 124" fill="none" stroke="#7f1d1d" stroke-width="2.6" stroke-linecap="round"/>
+                </g>
+                <!-- อารมณ์: โกรธ -->
+                <g class="ex ex-angry">
+                  <ellipse cx="100" cy="97" rx="40" ry="46" fill="#ef4444" opacity="0.28"/>
+                  <ellipse cx="80" cy="95" rx="8" ry="5.5" fill="#fff"/><ellipse cx="120" cy="95" rx="8" ry="5.5" fill="#fff"/>
+                  <circle cx="82" cy="95.5" r="3.6" fill="#7f1d1d"/><circle cx="118" cy="95.5" r="3.6" fill="#7f1d1d"/><circle cx="82" cy="95.5" r="1.8" fill="#000"/><circle cx="118" cy="95.5" r="1.8" fill="#000"/>
+                  <path d="M54 76 L97 93" fill="none" stroke="#78716c" stroke-width="11" stroke-linecap="round"/><path d="M54 76 L97 93" fill="none" stroke="#fafaf9" stroke-width="7.5" stroke-linecap="round"/>
+                  <path d="M146 76 L103 93" fill="none" stroke="#78716c" stroke-width="11" stroke-linecap="round"/><path d="M146 76 L103 93" fill="none" stroke="#fafaf9" stroke-width="7.5" stroke-linecap="round"/>
+                  <path d="M86 122 Q100 142 114 122 Q100 118 86 122Z" fill="#7f1d1d" stroke="#450a0a" stroke-width="1.5"/>
+                  <path d="M91 123 Q100 125 109 123 L107 128 Q100 130 93 128Z" fill="#fff"/>
+                </g>
+                <!-- อารมณ์: โดนโจมตี -->
+                <g class="ex ex-hit">
+                  <path d="M56 84 Q76 66 97 78" fill="none" stroke="#a8a29e" stroke-width="9" stroke-linecap="round"/><path d="M56 84 Q76 66 97 78" fill="none" stroke="#fafaf9" stroke-width="6" stroke-linecap="round"/>
+                  <path d="M144 84 Q124 66 103 78" fill="none" stroke="#a8a29e" stroke-width="9" stroke-linecap="round"/><path d="M144 84 Q124 66 103 78" fill="none" stroke="#fafaf9" stroke-width="6" stroke-linecap="round"/>
+                  <path d="M73 86 L88 93 L73 100 M127 86 L112 93 L127 100" fill="none" stroke="#1c1917" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <ellipse cx="100" cy="128" rx="8" ry="10" fill="#7f1d1d" stroke="#450a0a" stroke-width="1.5"/>
+                </g>
+                <!-- อารมณ์: ยอมแพ้ (ยิ้มยอมรับ) -->
+                <g class="ex ex-defeated">
+                  <ellipse cx="76" cy="112" rx="9" ry="5" fill="#fb7185" opacity="0.45"/><ellipse cx="124" cy="112" rx="9" ry="5" fill="#fb7185" opacity="0.45"/>
+                  <path d="M56 88 Q76 70 97 82" fill="none" stroke="#a8a29e" stroke-width="9" stroke-linecap="round"/><path d="M56 88 Q76 70 97 82" fill="none" stroke="#fafaf9" stroke-width="6" stroke-linecap="round"/>
+                  <path d="M144 88 Q124 70 103 82" fill="none" stroke="#a8a29e" stroke-width="9" stroke-linecap="round"/><path d="M144 88 Q124 70 103 82" fill="none" stroke="#fafaf9" stroke-width="6" stroke-linecap="round"/>
+                  <path d="M71 95 Q80 86 89 95 M111 95 Q120 86 129 95" fill="none" stroke="#1c1917" stroke-width="3.6" stroke-linecap="round"/>
+                  <path d="M88 122 Q100 138 112 122" fill="none" stroke="#7f1d1d" stroke-width="2.8" stroke-linecap="round"/>
+                </g>
+              </svg>
+              <img id="bossPortraitImg" alt="ครูจีน" class="w-full h-full object-cover object-top" style="display:none" />
+              <div id="bossEmotionTint"></div>
             </div>
           </div>
-
-          <!-- Dynamic Emotional Overlays (Anger Mark, Steam Puffs, Sweat Drop, Dizzy Stars) -->
-          <div id="emotionBadgeTopRight" class="hidden -top-2 -right-2 text-2xl sm:text-3xl drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] pointer-events-none select-none z-20"></div>
-          <div id="emotionSteamLeft" class="hidden top-4 -left-6 text-xl sm:text-2xl opacity-90 pointer-events-none select-none z-20">💨</div>
-          <div id="emotionSteamRight" class="hidden top-4 -right-6 text-xl sm:text-2xl opacity-90 pointer-events-none select-none z-20">💨</div>
-          <div id="emotionSweatLeft" class="hidden top-3 -left-3 text-xl sm:text-2xl pointer-events-none select-none z-20">💦</div>
-          <div id="emotionDizzyTop" class="hidden -top-4 left-1/2 -translate-x-1/2 text-2xl sm:text-3xl pointer-events-none select-none z-20">💫</div>
+          <div id="emotionBadgeTopRight" class="hidden -top-2 -right-2 text-3xl drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] pointer-events-none select-none z-20"></div>
+          <div id="emotionSteamLeft" class="hidden top-4 -left-7 text-2xl opacity-90 pointer-events-none select-none z-20">💨</div>
+          <div id="emotionSteamRight" class="hidden top-4 -right-7 text-2xl opacity-90 pointer-events-none select-none z-20">💨</div>
+          <div id="emotionSweatLeft" class="hidden top-3 -left-3 text-2xl pointer-events-none select-none z-20">💦</div>
+          <div id="emotionDizzyTop" class="hidden -top-5 left-1/2 -translate-x-1/2 text-3xl pointer-events-none select-none z-20">💫</div>
         </div>
-
-        <!-- Sword Qi / Combat FX Layer -->
         <div id="fxLayer" class="absolute inset-0 pointer-events-none z-30 flex items-center justify-center overflow-visible"></div>
       </div>
 
-      <!-- Boss Dialogue Bubble -->
-      <div class="relative z-10 text-center">
-        <span id="bossDialogue" class="inline-block text-xs text-amber-200/95 bg-stone-950/80 border border-amber-500/30 px-3 py-1 rounded-full max-w-full truncate">
-          "ครูจีนพร้อมตรวจสำเนียงแล้ว! พูดภาษาจีนให้ถูกต้องนะ"
-        </span>
+      <div class="plaque"><div class="plaque-in">
+        <h2 id="bossName" class="text-base font-bold text-amber-100 tracking-wide leading-tight">ครูจีน</h2>
+        <p id="bossTitle" class="text-[10.5px] text-amber-200/80 leading-tight">อาจารย์ผู้คุมด่านวรยุทธ์อักษรจีน</p>
+      </div></div>
+
+      <div class="hp-wrap">
+        <div class="hp-icon font-zh-calligraphy">血</div>
+        <div class="flex-1">
+          <div class="flex justify-between text-[11px] font-semibold mb-0.5">
+            <span class="text-red-300">พลังชีวิต (HP)</span>
+            <span id="bossHpText" class="text-amber-200 font-mono">100 / 100</span>
+          </div>
+          <div class="hp-track"><div id="bossHpBar" class="h-full rounded-full bg-gradient-to-r from-red-700 via-red-500 to-amber-500 transition-all duration-500 ease-out" style="width: 100%;"></div></div>
+        </div>
       </div>
+
+      <div class="bubble"><span id="bossDialogue">"ครูจีนพร้อมตรวจสำเนียงแล้ว! พูดภาษาจีนให้ถูกต้องนะ"</span></div>
     </section>
 
     <!-- MISSION PROMPT & VOICE INTERACTION CARD -->
@@ -579,7 +657,7 @@
      */
     const STORAGE_KEY_MISSIONS = 'wuxia_chinese_missions_v2';
     const STORAGE_KEY_BOSS = 'wuxia_chinese_boss_v2';
-    const DEFAULT_BOSS_IMAGE = '890146518_29371256099175465_1613967657224716518_n.jpg';
+    const DEFAULT_BOSS_IMAGE = '';
 
     const DEFAULT_MISSIONS = [
       { id: 1, mode: 'translate', thai: 'สวัสดี', chinese: '你好', pinyin: 'Nǐ hǎo' },
@@ -802,6 +880,15 @@
       return STAGE_TEMPLATES[currentBossStageIdx % STAGE_TEMPLATES.length];
     }
 
+    function applyBossArt() {
+      const c = bossConfig.imageSrc || '';
+      const custom = /^(data:image\/|https?:)/.test(c);
+      const img = document.getElementById('bossPortraitImg');
+      const svg = document.getElementById('bossSvg');
+      if (custom) { img.src = c; img.style.display = 'block'; svg.style.display = 'none'; }
+      else { img.removeAttribute('src'); img.style.display = 'none'; svg.style.display = 'block'; }
+    }
+
     function setBossMood(mood, customQuote = '') {
       currentMood = mood;
       const stage = getStageInfo();
@@ -827,6 +914,8 @@
       wrapper.classList.remove('boss-idle', 'boss-angry', 'boss-hit');
 
       const isLowHp = bossHp > 0 && bossHp < stage.maxHp * 0.5;
+      const art = mood === 'hit' ? 'hit' : mood === 'defeated' ? 'defeated' : (mood === 'angry' || isLowHp) ? 'angry' : 'idle';
+      document.getElementById('bossSvg').dataset.mood = art;
 
       if (mood === 'hit') {
         void wrapper.offsetWidth;
@@ -872,7 +961,7 @@
       const stage = getStageInfo();
       document.getElementById('bossName').textContent = bossConfig.name;
       document.getElementById('bossTitle').textContent = `${stage.title} • ด่านที่ ${currentBossStageIdx + 1}`;
-      document.getElementById('bossPortraitImg').src = bossConfig.imageSrc || DEFAULT_BOSS_IMAGE;
+      applyBossArt();
       document.getElementById('bossPortraitImg').alt = bossConfig.name;
 
       const nameInput = document.getElementById('bossNameInput');
