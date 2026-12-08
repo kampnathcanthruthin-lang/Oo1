@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ยุทธภพพิชิตอักษรจีน - Wuxia Boss Speaking Game</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Prompt (Thai), Noto Serif SC & Ma Shan Zheng (Chinese Calligraphy) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --crimson: #b91c1c;
+      --crimson-bright: #ef4444;
+      --gold: #f59e0b;
+      --gold-light: #fde68a;
+      --ink-dark: #0c0a09;
+      --ink-card: #1c1917;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: #090807;
+      color: #f5f5f4;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(185, 28, 28, 0.28) 0%, transparent 62%),
+        radial-gradient(circle at 80% 80%, rgba(245, 158, 11, 0.14) 0%, transparent 52%),
+        url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M40 15c-6 0-11 4-12 10-5 1-9 5-9 11 0 6 5 11 11 11h20c6 0 11-5 11-11 0-6-4-10-9-11-1-6-6-10-12-10z' fill='none' stroke='%23f59e0b' stroke-opacity='0.045' stroke-width='1.5'/%3E%3C/svg%3E");
+    }
+
+    .font-zh-calligraphy {
+      font-family: 'Ma Shan Zheng', 'Noto Serif SC', serif;
+    }
+
+    .font-zh-serif {
+      font-family: 'Noto Serif SC', serif;
+    }
+
+    /* Imperial Chinese Scroll & Frame */
+    .imperial-frame {
+      border: 1.5px solid rgba(245, 158, 11, 0.48);
+      box-shadow:
+        0 0 28px rgba(0, 0, 0, 0.85),
+        inset 0 0 22px rgba(245, 158, 11, 0.08);
+      position: relative;
+    }
+
+    .imperial-frame::before,
+    .imperial-frame::after {
+      content: '❖';
+      position: absolute;
+      color: #f59e0b;
+      font-size: 13px;
+      line-height: 1;
+      opacity: 0.85;
+      pointer-events: none;
+    }
+    .imperial-frame::before { top: 6px; left: 8px; }
+    .imperial-frame::after { top: 6px; right: 8px; }
+
+    /* Traditional Red Wax Seal Stamp */
+    .seal-stamp {
+      border: 2px solid #dc2626;
+      background: rgba(185, 28, 28, 0.24);
+      color: #fca5a5;
+      box-shadow: inset 0 0 8px rgba(220, 38, 38, 0.55);
+      letter-spacing: 0.05em;
+    }
+
+    /* Boss Idle Floating Animation */
+    @keyframes bossFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-7px) scale(1.02); }
+    }
+    .boss-idle {
+      animation: bossFloat 3.4s ease-in-out infinite;
+    }
+
+    /* Boss Angry Tremble */
+    @keyframes bossAngryTremble {
+      0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1.03); }
+      20% { transform: translate(-3px, 1px) rotate(-1.5deg) scale(1.04); }
+      40% { transform: translate(3px, -1px) rotate(1.5deg) scale(1.04); }
+      60% { transform: translate(-2px, -1px) rotate(-1deg) scale(1.03); }
+      80% { transform: translate(2px, 1px) rotate(1deg) scale(1.03); }
+    }
+    .boss-angry {
+      animation: bossAngryTremble 0.45s ease-in-out infinite;
+    }
+
+    /* Boss Hit Recoil & Flash */
+    @keyframes bossHit {
+      0% { transform: translateX(0) scale(1); filter: brightness(1); }
+      20% { transform: translateX(-16px) rotate(-6deg) scale(0.92); filter: brightness(2.4) sepia(1) hue-rotate(-35deg) saturate(5); }
+      45% { transform: translateX(14px) rotate(5deg) scale(1.05); filter: brightness(1.9) sepia(1) hue-rotate(-35deg) saturate(4); }
+      70% { transform: translateX(-8px) rotate(-2deg); }
+      100% { transform: translateX(0) scale(1); filter: brightness(1); }
+    }
+    .boss-hit {
+      animation: bossHit 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Screen Shake on Heavy Hit */
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-6px, 5px); }
+      30% { transform: translate(6px, -5px); }
+      45% { transform: translate(-5px, -4px); }
+      60% { transform: translate(5px, 4px); }
+      75% { transform: translate(-3px, 2px); }
+    }
+    .shake-screen {
+      animation: screenShake 0.45s ease-in-out;
+    }
+
+    /* Rotating Rune Ring */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .rune-ring {
+      animation: spinSlow 20s linear infinite;
+    }
+    .rune-ring-fast {
+      animation: spinSlow 4s linear infinite;
+    }
+
+    /* Mic Listening Pulse */
+    @keyframes micPulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.72), 0 0 25px rgba(245, 158, 11, 0.6); }
+      70% { box-shadow: 0 0 0 22px rgba(239, 68, 68, 0), 0 0 35px rgba(239, 68, 68, 0.85); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0), 0 0 25px rgba(245, 158, 11, 0.6); }
+    }
+    .mic-listening {
+      animation: micPulse 1.3s infinite;
+      background: linear-gradient(135deg, #dc2626 0%, #ea580c 100%) !important;
+    }
+
+    /* Sword Qi Slash Beam Animation */
+    @keyframes slashSweep {
+      0% {
+        opacity: 0;
+        transform: translate(-60px, 60px) scale(0.4) rotate(-35deg);
+      }
+      35% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1.15) rotate(-35deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(55px, -55px) scale(1.35) rotate(-35deg);
+      }
+    }
+    .slash-effect {
+      animation: slashSweep 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Floating Damage Number */
+    @keyframes floatDamage {
+      0% {
+        opacity: 0;
+        transform: translateY(15px) scale(0.6);
+      }
+      20% {
+        opacity: 1;
+        transform: translateY(-10px) scale(1.2);
+      }
+      80% {
+        opacity: 1;
+        transform: translateY(-48px) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-65px) scale(0.9);
+      }
+    }
+    .damage-popup {
+      animation: floatDamage 1.15s ease-out forwards;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #1c1917; }
+    ::-webkit-scrollbar-thumb { background: #78350f; border-radius: 99px; }
+
+    /* ===== Boss arena redesign: ใบหน้าคงเดิม อารมณ์แสดงผ่านกรอบ แสง และสัญลักษณ์ ===== */
+    #bossEmotionTint{display:none}
+    @keyframes bossHit{0%{transform:translateX(0) scale(1)}20%{transform:translateX(-14px) rotate(-5deg) scale(.94)}
+      45%{transform:translateX(12px) rotate(4deg) scale(1.04)}70%{transform:translateX(-6px) rotate(-2deg)}100%{transform:translateX(0) scale(1)}}
+    .boss-hit{filter:none!important}
+    .arena{padding:14px 14px 16px;background:
+      radial-gradient(120% 70% at 50% 0%,rgba(185,28,28,.30),transparent 60%),
+      linear-gradient(180deg,#1c1917,#0c0a09)}
+    .arena-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:10}
+    .stage{position:relative;height:208px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+    .rays{position:absolute;width:260px;height:260px;border-radius:50%;pointer-events:none;
+      background:repeating-conic-gradient(from 0deg,rgba(245,158,11,.16) 0 7deg,transparent 7deg 22deg);
+      -webkit-mask:radial-gradient(circle,#000 18%,transparent 68%);mask:radial-gradient(circle,#000 18%,transparent 68%);
+      animation:spinSlow 40s linear infinite}
+    .portrait-outer{position:absolute;width:176px;height:176px;border-radius:50%;pointer-events:none;
+      border:1px solid rgba(245,158,11,.55);box-shadow:0 0 0 6px rgba(12,10,9,.7),0 0 0 7px rgba(245,158,11,.3)}
+    #bossSpriteWrapper{width:148px;height:148px}
+    #bossSpriteWrapper>[id^="emotion"]{position:absolute}
+    #bossFrameRing{padding:5px;box-shadow:0 0 30px rgba(245,158,11,.45),0 10px 24px rgba(0,0,0,.7)}
+    .stud{position:absolute;width:10px;height:10px;background:#fbbf24;transform:rotate(45deg);
+      border:1.5px solid #78350f;box-shadow:0 0 8px rgba(251,191,36,.7);z-index:15}
+    .plaque{position:relative;z-index:12;width:max-content;max-width:92%;margin:-10px auto 0;background:#f59e0b;padding:1.5px 0;
+      clip-path:polygon(0 0,100% 0,calc(100% - 14px) 50%,100% 100%,0 100%,14px 50%);filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
+    .plaque-in{background:linear-gradient(180deg,#b91c1c,#7f1d1d);padding:5px 34px 6px;text-align:center;
+      clip-path:polygon(0 0,100% 0,calc(100% - 14px) 50%,100% 100%,0 100%,14px 50%)}
+    .hp-wrap{display:flex;align-items:center;gap:8px;margin-top:12px;position:relative;z-index:10}
+    .hp-icon{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+      background:radial-gradient(circle at 35% 30%,#ef4444,#7f1d1d);border:1.5px solid #f59e0b;color:#fde68a;
+      font-size:15px;box-shadow:0 0 10px rgba(239,68,68,.5)}
+    .hp-track{position:relative;flex:1;height:16px;border-radius:9px;background:#0c0a09;border:1.5px solid rgba(245,158,11,.65);
+      padding:2px;overflow:hidden;box-shadow:inset 0 2px 6px #000}
+    .hp-track::after{content:'';position:absolute;inset:2px;border-radius:7px;pointer-events:none;
+      background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1.5px),rgba(0,0,0,.6) calc(10% - 1.5px) 10%)}
+    #bossHpBar{position:relative;box-shadow:inset 0 3px 0 rgba(255,255,255,.28),0 0 10px rgba(239,68,68,.55)}
+    .bubble{position:relative;z-index:10;margin:14px auto 0;max-width:94%;text-align:center;font-size:12.5px;line-height:1.45;
+      color:#fde68a;background:linear-gradient(180deg,#1c1917,#0c0a09);border:1px solid rgba(245,158,11,.45);
+      border-radius:14px;padding:8px 14px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+    .bubble::before{content:'';position:absolute;top:-6px;left:50%;width:10px;height:10px;background:#1c1917;
+      border-left:1px solid rgba(245,158,11,.45);border-top:1px solid rgba(245,158,11,.45);transform:translateX(-50%) rotate(45deg)}
+    @media (prefers-reduced-motion:reduce){.rays{animation:none}}
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between selection:bg-amber-500 selection:text-stone-950">
+
+  <!-- Main App Shell -->
+  <div id="appShell" class="w-full max-w-md sm:max-w-lg min-h-screen flex flex-col justify-between px-3 py-3 sm:py-5 relative">
+
+    <!-- Top Header: Stage, Sound Toggle & Manage Vocab -->
+    <header class="flex items-center justify-between gap-2 mb-2 z-20">
+      <div class="flex items-center gap-2">
+        <div class="seal-stamp px-2.5 py-1 rounded-lg font-zh-calligraphy text-lg sm:text-xl leading-none select-none">
+          武林
+        </div>
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-amber-400/85 font-semibold" id="missionCounter">ภารกิจที่ 1 / 9</div>
+          <h1 class="text-sm sm:text-base font-bold text-stone-100 leading-tight">ยุทธภพพิชิตอักษรจีน</h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <!-- Sound Effect Toggle -->
+        <button id="sfxToggleBtn" onclick="toggleSfx()" title="เปิด/ปิดเสียงเอฟเฟกต์"
+          class="p-2 rounded-xl bg-stone-900/90 border border-amber-500/30 text-amber-300 hover:bg-stone-800 active:scale-95 transition text-sm">
+          🔔
+        </button>
+        <!-- Manage Questions Button -->
+        <button onclick="openVocabModal()"
+          class="px-3 py-2 rounded-xl bg-gradient-to-r from-amber-900/65 to-stone-900 border border-amber-500/45 text-amber-200 hover:border-amber-400 active:scale-95 transition text-xs sm:text-sm font-medium flex items-center gap-1 shadow">
+          <span>📜</span>
+          <span>จัดการโจทย์</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- BOSS ARENA SECTION -->
+    <section id="bossArena" class="imperial-frame arena rounded-2xl mb-3 relative overflow-hidden transition-colors duration-300">
+      <div id="bossAura" class="absolute inset-0 bg-[radial-gradient(circle_at_50%_55%,rgba(245,158,11,0.22),transparent_70%)] pointer-events-none transition-all duration-300"></div>
+
+      <div class="arena-top">
+        <span id="bossMoodBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-900/70 text-amber-200 border border-amber-500/40">รอรับคำท้า ⚔️</span>
+        <div id="comboBadge" class="px-2.5 py-1 rounded-xl bg-gradient-to-br from-amber-500/20 to-red-600/20 border border-amber-400/50 text-right shrink-0 transition-transform">
+          <div class="text-[10px] text-amber-300/90 font-semibold leading-none">COMBO</div>
+          <div id="comboCount" class="text-base font-extrabold text-amber-400 leading-tight">0x</div>
+        </div>
+      </div>
+
+      <div class="stage select-none">
+        <div class="rays"></div>
+        <svg class="w-48 h-48 absolute text-amber-500/30 rune-ring pointer-events-none" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="47" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="4 3"/>
+          <path d="M50 1 L53 7 L47 7 Z M50 99 L53 93 L47 93 Z M1 50 L7 47 L7 53 Z M99 50 L93 47 L93 53 Z" fill="currentColor"/>
+        </svg>
+        <div class="portrait-outer"></div>
+        <i class="stud" style="top:12px"></i><i class="stud" style="bottom:12px"></i>
+        <div id="bossSpriteWrapper" class="boss-idle relative z-10 flex items-center justify-center">
+          <div id="bossFrameRing" class="w-full h-full rounded-full p-1 bg-gradient-to-tr from-red-700 via-amber-400 to-yellow-200 transition-all duration-300 relative">
+            <div class="w-full h-full rounded-full overflow-hidden bg-stone-900 border-2 border-stone-950 relative">
+              <img id="bossPortraitImg" src="data:image/jpeg;base64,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" alt="ครูจีน"
+                onerror="this.onerror=null; this.src='https://placehold.co/300x300/7f1d1d/fde68a?text=%E0%B8%84%E0%B8%A3%E0%B8%B9%E0%B8%88%E0%B8%B5%E0%B8%99';"
+                class="w-full h-full object-cover object-top" />
+              <img id="bossPortraitAngry" alt="" aria-hidden="true" src="data:image/jpeg;base64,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" class="absolute inset-0 w-full h-full object-cover pointer-events-none" style="opacity:0;transition:opacity .25s" />
+              <div id="bossEmotionTint"></div>
+            </div>
+          </div>
+          <div id="emotionBadgeTopRight" class="hidden -top-2 -right-2 text-3xl drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] pointer-events-none select-none z-20"></div>
+          <div id="emotionSteamLeft" class="hidden top-4 -left-7 text-2xl opacity-90 pointer-events-none select-none z-20">💨</div>
+          <div id="emotionSteamRight" class="hidden top-4 -right-7 text-2xl opacity-90 pointer-events-none select-none z-20">💨</div>
+          <div id="emotionSweatLeft" class="hidden top-3 -left-3 text-2xl pointer-events-none select-none z-20">💦</div>
+          <div id="emotionDizzyTop" class="hidden -top-5 left-1/2 -translate-x-1/2 text-3xl pointer-events-none select-none z-20">💫</div>
+        </div>
+        <div id="fxLayer" class="absolute inset-0 pointer-events-none z-30 flex items-center justify-center overflow-visible"></div>
+      </div>
+
+      <div class="plaque"><div class="plaque-in">
+        <h2 id="bossName" class="text-base font-bold text-amber-100 tracking-wide leading-tight">ครูจีน</h2>
+        <p id="bossTitle" class="text-[10.5px] text-amber-200/80 leading-tight">อาจารย์ผู้คุมด่านวรยุทธ์อักษรจีน</p>
+      </div></div>
+
+      <div class="hp-wrap">
+        <div class="hp-icon font-zh-calligraphy">血</div>
+        <div class="flex-1">
+          <div class="flex justify-between text-[11px] font-semibold mb-0.5">
+            <span class="text-red-300">พลังชีวิต (HP)</span>
+            <span id="bossHpText" class="text-amber-200 font-mono">100 / 100</span>
+          </div>
+          <div class="hp-track"><div id="bossHpBar" class="h-full rounded-full bg-gradient-to-r from-red-700 via-red-500 to-amber-500 transition-all duration-500 ease-out" style="width: 100%;"></div></div>
+        </div>
+      </div>
+
+      <div class="bubble"><span id="bossDialogue">"ครูจีนพร้อมตรวจสำเนียงแล้ว! พูดภาษาจีนให้ถูกต้องนะ"</span></div>
+    </section>
+
+    <!-- MISSION PROMPT & VOICE INTERACTION CARD -->
+    <main id="missionCard" class="imperial-frame rounded-2xl bg-gradient-to-b from-stone-900/95 to-stone-950/95 p-4 sm:p-5 flex-1 flex flex-col justify-between relative mb-3">
+
+      <!-- Active Mission View -->
+      <div id="activeMissionView" class="flex-1 flex flex-col justify-between">
+        <!-- Mode Tag & Demo Attack Button -->
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span id="modeBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+            🗣️ แปลประโยคนี้เป็นภาษาจีน
+          </span>
+
+          <!-- Demo Attack button for testing without mic -->
+          <button id="simPassBtn" onclick="simulateCorrectSpeech()" title="จำลองการพูดถูกต้อง (สำหรับทดสอบ)"
+            class="text-[11px] px-2.5 py-1 rounded-lg bg-stone-800/90 hover:bg-stone-700 text-stone-300 border border-stone-600/50 active:scale-95 transition">
+            ⚡ จำลองพูดผ่าน
+          </button>
+        </div>
+
+        <!-- Target Prompt Display -->
+        <div class="my-auto text-center py-2">
+          <div id="promptMain" class="text-3xl sm:text-4xl font-extrabold text-amber-100 tracking-wide leading-snug drop-shadow">
+            สวัสดี
+          </div>
+
+          <!-- Hint / Answer Reveal Box -->
+          <div id="hintRevealBox" class="mt-2 min-h-[46px] flex flex-col items-center justify-center transition-all">
+            <p id="promptSubHint" class="text-xs text-stone-400">กดปุ่มไมโครโฟนด้านล่างแล้วเปล่งเสียง</p>
+          </div>
+        </div>
+
+        <!-- Center Rune Microphone Button -->
+        <div class="flex flex-col items-center justify-center my-2">
+          <div class="relative flex items-center justify-center w-24 h-24 sm:w-28 sm:h-28">
+            <!-- Outer Decorative Rune Ring -->
+            <svg id="micOuterRing" class="w-full h-full absolute text-amber-500/40 rune-ring pointer-events-none" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="47" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 4"/>
+              <circle cx="50" cy="50" r="41" fill="none" stroke="currentColor" stroke-width="0.8"/>
+            </svg>
+
+            <!-- Main Mic Button -->
+            <button id="micBtn" onclick="toggleRecognition()"
+              class="relative z-10 w-20 h-20 sm:w-22 sm:h-22 rounded-full bg-gradient-to-br from-amber-500 via-amber-600 to-red-700 text-stone-950 shadow-[0_0_25px_rgba(245,158,11,0.45)] border-2 border-amber-200 flex flex-col items-center justify-center active:scale-95 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+              <svg class="w-8 h-8 text-white drop-shadow" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Listening Status & Live Transcript -->
+          <div id="micStatusText" class="text-xs sm:text-sm font-bold text-amber-300 mt-1">
+            แตะเพื่อร่ายคาถา (พูดจีน)
+          </div>
+          <div id="liveTranscriptBox" class="mt-1.5 px-3 py-1.5 rounded-xl bg-stone-950/90 border border-stone-800 text-xs text-stone-300 max-w-full truncate min-w-[200px] text-center">
+            เสียงที่ตรวจจับได้: <span id="heardText" class="text-amber-400 font-zh-serif font-semibold">-</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State View (无字天书) when 0 vocabulary items exist -->
+      <div id="emptyVocabView" class="hidden flex-1 flex-col items-center justify-center text-center py-6 px-2">
+        <div class="seal-stamp px-4 py-1.5 rounded-xl font-zh-calligraphy text-2xl sm:text-3xl mb-3">
+          无字天书
+        </div>
+        <h3 class="text-lg font-bold text-amber-300 mb-1">ยังไม่มีคำศัพท์ในคัมภีร์</h3>
+        <p class="text-xs sm:text-sm text-stone-400 max-w-xs mb-5">
+          คำศัพท์ทั้งหมดถูกลบออกแล้ว คุณครูสามารถเพิ่มคำศัพท์ใหม่หรือคืนค่าคำศัพท์เริ่มต้นได้ทันที
+        </p>
+        <div class="flex flex-col sm:flex-row gap-2.5 w-full max-w-xs">
+          <button onclick="openVocabModal()"
+            class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-red-600 text-white font-bold text-xs sm:text-sm shadow active:scale-95 transition">
+            ➕ เพิ่มคำศัพท์ใหม่
+          </button>
+          <button onclick="resetDefaultVocab()"
+            class="py-2.5 px-4 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/35 text-amber-200 font-semibold text-xs sm:text-sm active:scale-95 transition">
+            🔄 คืนค่าเริ่มต้น
+          </button>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- BOTTOM ACTION TOOLBAR (3 Buttons) -->
+    <footer class="grid grid-cols-3 gap-2 sm:gap-3 z-20">
+      <button id="audioBtn" onclick="playModelAudio()"
+        class="py-3 px-2 rounded-xl bg-stone-900/95 hover:bg-stone-800 border border-amber-500/35 text-amber-200 font-semibold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 shadow-lg active:scale-95 transition disabled:opacity-40 disabled:pointer-events-none">
+        <span class="text-base">🔊</span>
+        <span>ฟังเสียงต้นแบบ</span>
+      </button>
+
+      <button id="hintBtn" onclick="toggleHintAnswer()"
+        class="py-3 px-2 rounded-xl bg-stone-900/95 hover:bg-stone-800 border border-amber-500/35 text-amber-200 font-semibold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 shadow-lg active:scale-95 transition disabled:opacity-40 disabled:pointer-events-none">
+        <span class="text-base">💡</span>
+        <span>ดูคำตอบ</span>
+      </button>
+
+      <button id="skipBtn" onclick="skipMission()"
+        class="py-3 px-2 rounded-xl bg-stone-900/95 hover:bg-stone-800 border border-amber-500/35 text-amber-200 font-semibold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 shadow-lg active:scale-95 transition disabled:opacity-40 disabled:pointer-events-none">
+        <span class="text-base">⏭️</span>
+        <span>ข้ามข้อ</span>
+      </button>
+    </footer>
+
+  </div>
+
+  <!-- =========================================================
+       VICTORY MODAL (When Boss HP reaches 0)
+  ========================================================== -->
+  <div id="victoryModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="imperial-frame w-full max-w-sm rounded-3xl bg-gradient-to-b from-red-950 via-stone-900 to-stone-950 p-6 text-center relative overflow-hidden shadow-2xl">
+      <canvas id="fireworksCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+      <div class="relative z-10">
+        <div class="inline-block seal-stamp px-4 py-1 rounded-xl font-zh-calligraphy text-2xl mb-3">
+          大获全胜
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-amber-300 drop-shadow mb-1">
+          ปราบสำเร็จ!
+        </h2>
+        <p id="victoryBossName" class="text-sm text-red-200 mb-4">
+          เจ้าได้ผ่านด่านทดสอบของ ครูจีน เรียบร้อยแล้ว!
+        </p>
+
+        <div class="bg-stone-950/80 border border-amber-500/30 rounded-2xl p-4 mb-5 grid grid-cols-2 gap-3">
+          <div>
+            <div class="text-xs text-stone-400">คอมโบสูงสุด</div>
+            <div id="victoryMaxCombo" class="text-xl font-extrabold text-amber-400">3x</div>
+          </div>
+          <div>
+            <div class="text-xs text-stone-400">คะแนนยุทธภพ</div>
+            <div id="victoryScore" class="text-xl font-extrabold text-emerald-400">1,250</div>
+          </div>
+        </div>
+
+        <button onclick="nextBossStage()"
+          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 text-stone-950 font-extrabold text-base shadow-[0_0_20px_rgba(245,158,11,0.5)] hover:brightness-110 active:scale-95 transition cursor-pointer">
+          ⚔️ ท้าทายด่านถัดไป
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       VOCABULARY & BOSS MANAGER MODAL
+  ========================================================== -->
+  <div id="vocabModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4">
+    <div class="imperial-frame w-full max-w-lg max-h-[92vh] rounded-3xl bg-stone-900 flex flex-col overflow-hidden shadow-2xl">
+      <!-- Modal Header -->
+      <div class="p-4 border-b border-amber-500/30 flex items-center justify-between bg-stone-950">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">📜</span>
+          <h3 class="text-base sm:text-lg font-bold text-amber-300">คัมภีร์จัดการโจทย์และคุณครู</h3>
+        </div>
+        <button onclick="closeVocabModal()" class="p-1.5 rounded-lg bg-stone-800 text-stone-300 hover:text-white">
+          ✕
+        </button>
+      </div>
+
+      <!-- Boss Name & Custom Portrait Settings -->
+      <div class="p-3.5 bg-stone-950/80 border-b border-stone-800 space-y-2.5">
+        <div class="text-xs font-semibold text-amber-300 flex items-center justify-between">
+          <span>👩‍🏫 ตั้งค่าผู้คุมด่าน</span>
+          <span class="text-[11px] text-stone-400">ค่าเริ่มต้น: ครูจีน</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] text-stone-400 mb-1">ชื่อคุณครู / บอส</label>
+            <input id="bossNameInput" type="text" value="ครูจีน" oninput="updateBossName(this.value)"
+              class="w-full rounded-xl bg-stone-800 border border-stone-700 px-3 py-1.5 text-xs sm:text-sm text-white focus:border-amber-400 outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-stone-400 mb-1">เปลี่ยนรูปคุณครู (ไฟล์ภาพ)</label>
+            <input id="bossImageInput" type="file" accept="image/*" onchange="handleCustomBossImage(event)"
+              class="w-full rounded-xl bg-stone-800 border border-stone-700 px-2 py-1 text-[11px] text-stone-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-amber-500/20 file:text-amber-300 hover:file:bg-amber-500/30 cursor-pointer" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Add New Question Form -->
+      <form id="addVocabForm" onsubmit="handleAddVocab(event)" class="p-3.5 bg-stone-950/55 border-b border-stone-800 space-y-2.5">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] text-amber-200/80 mb-1">รูปแบบภารกิจ</label>
+            <select id="newMode" class="w-full rounded-xl bg-stone-800 border border-stone-700 px-3 py-2 text-xs sm:text-sm text-white focus:border-amber-400 outline-none">
+              <option value="translate">แปลไทย ➔ พูดจีน</option>
+              <option value="read">อ่านออกเสียงจีน</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-amber-200/80 mb-1">อักษรจีน (คำตอบที่ต้องพูด)*</label>
+            <input id="newChinese" type="text" required placeholder="เช่น 谢谢你"
+              class="w-full rounded-xl bg-stone-800 border border-stone-700 px-3 py-2 text-xs sm:text-sm text-white font-zh-serif focus:border-amber-400 outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] text-amber-200/80 mb-1">พินอิน (Pinyin)*</label>
+            <input id="newPinyin" type="text" required placeholder="เช่น Xièxie nǐ"
+              class="w-full rounded-xl bg-stone-800 border border-stone-700 px-3 py-2 text-xs sm:text-sm text-white focus:border-amber-400 outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-amber-200/80 mb-1">คำแปลภาษาไทย*</label>
+            <input id="newThai" type="text" required placeholder="เช่น ขอบคุณนะ"
+              class="w-full rounded-xl bg-stone-800 border border-stone-700 px-3 py-2 text-xs sm:text-sm text-white focus:border-amber-400 outline-none" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <button type="button" onclick="resetDefaultVocab()" class="text-xs text-stone-400 hover:text-amber-300 underline">
+            🔄 คืนค่าโจทย์เริ่มต้น
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-red-600 text-white font-bold text-xs sm:text-sm shadow active:scale-95 transition">
+            + เพิ่มลงคัมภีร์
+          </button>
+        </div>
+      </form>
+
+      <!-- Vocabulary Toolbar: Count & Delete All with Inline Confirmation -->
+      <div class="px-4 py-2.5 bg-stone-900 border-b border-stone-800 flex items-center justify-between gap-2">
+        <div class="text-xs font-semibold text-stone-300">
+          คำศัพท์ทั้งหมด: <span id="vocabCountLabel" class="text-amber-400 font-bold">0</span> คำ
+        </div>
+
+        <div id="deleteAllNormalGroup">
+          <button type="button" id="deleteAllBtn" onclick="showDeleteAllConfirm()"
+            class="px-3 py-1.5 rounded-xl bg-red-950/70 hover:bg-red-900/90 border border-red-500/40 text-red-200 text-xs font-semibold transition disabled:opacity-35 disabled:pointer-events-none">
+            🗑️ ลบคำศัพท์ทั้งหมด
+          </button>
+        </div>
+
+        <div id="deleteAllConfirmGroup" class="hidden items-center gap-1.5">
+          <span class="text-[11px] text-red-300 font-semibold">ยืนยันลบทั้งหมด?</span>
+          <button type="button" onclick="confirmDeleteAllVocab()"
+            class="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition">
+            ยืนยัน
+          </button>
+          <button type="button" onclick="hideDeleteAllConfirm()"
+            class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-semibold transition">
+            ยกเลิก
+          </button>
+        </div>
+      </div>
+
+      <!-- Existing Vocab List -->
+      <div id="vocabListContainer" class="p-4 overflow-y-auto space-y-2 flex-1">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Toast Notification -->
+  <div id="toastBox" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300">
+    <div id="toastMessage" class="px-4 py-2 rounded-full bg-stone-900/95 border border-amber-400/60 text-amber-200 text-xs sm:text-sm font-semibold shadow-xl">
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. DATA & STATE MANAGEMENT
+     * ============================================================================
+     */
+    const STORAGE_KEY_MISSIONS = 'wuxia_chinese_missions_v2';
+    const STORAGE_KEY_BOSS = 'wuxia_chinese_boss_v2';
+    const DEFAULT_BOSS_IMAGE = 'data:image/jpeg;base64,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';
+
+    const DEFAULT_MISSIONS = [
+      { id: 1, mode: 'translate', thai: 'สวัสดี', chinese: '你好', pinyin: 'Nǐ hǎo' },
+      { id: 2, mode: 'read', thai: 'วันนี้อากาศดีมาก', chinese: '今天天气很好', pinyin: 'Jīntiān tiānqì hěn hǎo' },
+      { id: 3, mode: 'translate', thai: 'ฉันรักคุณ', chinese: '我爱你', pinyin: 'Wǒ ài nǐ' },
+      { id: 4, mode: 'read', thai: 'ยินดีที่ได้รู้จักคุณ', chinese: '很高兴认识你', pinyin: 'Hěn gāoxìng rènshi nǐ' },
+      { id: 5, mode: 'translate', thai: 'ขอบคุณมาก', chinese: '非常感谢', pinyin: 'Fēicháng gǎnxiè' },
+      { id: 6, mode: 'read', thai: 'ขอให้คุณมีความสุขทุกวัน', chinese: '祝你天天开心', pinyin: 'Zhù nǐ tiāntiān kāixīn' },
+      { id: 7, mode: 'translate', thai: 'สบายดีไหม', chinese: '你好吗', pinyin: 'Nǐ hǎo ma' },
+      { id: 8, mode: 'read', thai: 'สู้ๆ นะ คุณทำได้แน่นอน', chinese: '加油你可以的', pinyin: 'Jiāyóu nǐ kěyǐ de' },
+      { id: 9, mode: 'translate', thai: 'ฉันชอบเรียนภาษาจีน', chinese: '我喜欢学汉语', pinyin: 'Wǒ xǐhuan xué Hànyǔ' }
+    ];
+
+    const STAGE_TEMPLATES = [
+      { title: 'ผู้คุมด่านทดสอบสำเนียงจีน', maxHp: 100, idleQuote: 'พร้อมแล้วนะ! พูดภาษาจีนให้ถูกต้องเพื่อโจมตี' },
+      { title: 'ยอดฝีมือแห่งหอคัมภีร์อักษร', maxHp: 125, idleQuote: 'ด่านที่สองแล้ว! ระวังพลังปราณของข้าให้ดี' },
+      { title: 'จ้าวสำนักผู้เชี่ยวชาญภาษาจีน', maxHp: 150, idleQuote: 'ด่านสุดท้าย! เปล่งเสียงภาษาจีนให้ก้องยุทธภพ!' }
+    ];
+
+    let missions = [];
+    let bossConfig = {
+      name: 'ครูจีน',
+      imageSrc: DEFAULT_BOSS_IMAGE
+    };
+
+    let currentMissionIdx = 0;
+    let currentBossStageIdx = 0;
+    let bossHp = STAGE_TEMPLATES[0].maxHp;
+    let currentMood = 'idle'; // 'idle' | 'angry' | 'hit' | 'defeated'
+    let combo = 0;
+    let maxCombo = 0;
+    let totalScore = 0;
+    let hintVisible = false;
+    let sfxEnabled = true;
+    let isListening = false;
+    let recognition = null;
+    let attackLock = false;
+    let moodResetTimer = null;
+
+    /**
+     * ============================================================================
+     * 2. WEB AUDIO API SOUND SYNTHESIZER
+     * ============================================================================
+     */
+    const AudioEngine = {
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+      playSlashAndHit() {
+        if (!sfxEnabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+
+        const bufferSize = this.ctx.sampleRate * 0.25;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1800, now);
+        filter.frequency.exponentialRampToValueAtTime(350, now + 0.24);
+
+        const noiseGain = this.ctx.createGain();
+        noiseGain.gain.setValueAtTime(0.45, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.01, now + 0.24);
+
+        noise.connect(filter);
+        filter.connect(noiseGain);
+        noiseGain.connect(this.ctx.destination);
+        noise.start(now);
+
+        const osc = this.ctx.createOscillator();
+        const oscGain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(160, now + 0.05);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.32);
+
+        oscGain.gain.setValueAtTime(0.6, now + 0.05);
+        oscGain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+
+        osc.connect(oscGain);
+        oscGain.connect(this.ctx.destination);
+        osc.start(now + 0.05);
+        osc.stop(now + 0.36);
+
+        const bell = this.ctx.createOscillator();
+        const bellGain = this.ctx.createGain();
+        bell.type = 'sine';
+        bell.frequency.setValueAtTime(1318.5, now + 0.06);
+        bellGain.gain.setValueAtTime(0.22, now + 0.06);
+        bellGain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        bell.connect(bellGain);
+        bellGain.connect(this.ctx.destination);
+        bell.start(now + 0.06);
+        bell.stop(now + 0.46);
+      },
+      playAngryBuzz() {
+        if (!sfxEnabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(145, now);
+        osc.frequency.linearRampToValueAtTime(105, now + 0.22);
+
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      },
+      playVictoryGong() {
+        if (!sfxEnabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const freqs = [261.63, 329.63, 392.00, 523.25];
+        freqs.forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.25, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 1.4);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 1.45);
+        });
+      }
+    };
+
+    function toggleSfx() {
+      sfxEnabled = !sfxEnabled;
+      const btn = document.getElementById('sfxToggleBtn');
+      btn.textContent = sfxEnabled ? '🔔' : '🔕';
+      showToast(sfxEnabled ? 'เปิดเสียงเอฟเฟกต์ต่อสู้แล้ว' : 'ปิดเสียงเอฟเฟกต์แล้ว');
+    }
+
+    /**
+     * ============================================================================
+     * 3. STORAGE PERSISTENCE
+     * ============================================================================
+     */
+    function loadStateFromStorage() {
+      try {
+        const savedMissions = localStorage.getItem(STORAGE_KEY_MISSIONS);
+        if (savedMissions !== null) {
+          const parsed = JSON.parse(savedMissions);
+          if (Array.isArray(parsed)) {
+            missions = parsed;
+          } else {
+            missions = [...DEFAULT_MISSIONS];
+          }
+        } else {
+          missions = [...DEFAULT_MISSIONS];
+        }
+      } catch (e) {
+        missions = [...DEFAULT_MISSIONS];
+      }
+
+      try {
+        const savedBoss = localStorage.getItem(STORAGE_KEY_BOSS);
+        if (savedBoss) {
+          const parsedBoss = JSON.parse(savedBoss);
+          if (parsedBoss && typeof parsedBoss.name === 'string' && parsedBoss.name.trim()) {
+            bossConfig.name = parsedBoss.name.trim();
+          }
+          if (parsedBoss && typeof parsedBoss.imageSrc === 'string' && parsedBoss.imageSrc.trim()) {
+            bossConfig.imageSrc = parsedBoss.imageSrc;
+          }
+        }
+      } catch (e) {
+        // Keep default boss config
+      }
+    }
+
+    function saveMissionsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_MISSIONS, JSON.stringify(missions));
+      } catch (e) {
+        console.warn('Could not save missions to localStorage', e);
+      }
+    }
+
+    function saveBossToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_BOSS, JSON.stringify(bossConfig));
+      } catch (e) {
+        console.warn('Could not save boss settings to localStorage', e);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 4. BOSS EMOTION & ARENA RENDERING
+     * ============================================================================
+     */
+    function getStageInfo() {
+      return STAGE_TEMPLATES[currentBossStageIdx % STAGE_TEMPLATES.length];
+    }
+
+    function setBossMood(mood, customQuote = '') {
+      currentMood = mood;
+      const stage = getStageInfo();
+      const wrapper = document.getElementById('bossSpriteWrapper');
+      const frameRing = document.getElementById('bossFrameRing');
+      const tint = document.getElementById('bossEmotionTint');
+      const aura = document.getElementById('bossAura');
+      const badge = document.getElementById('bossMoodBadge');
+      const dialogue = document.getElementById('bossDialogue');
+
+      const angerBadge = document.getElementById('emotionBadgeTopRight');
+      const steamL = document.getElementById('emotionSteamLeft');
+      const steamR = document.getElementById('emotionSteamRight');
+      const sweatL = document.getElementById('emotionSweatLeft');
+      const dizzyTop = document.getElementById('emotionDizzyTop');
+
+      // Reset transient emotional markers
+      angerBadge.classList.add('hidden');
+      steamL.classList.add('hidden');
+      steamR.classList.add('hidden');
+      sweatL.classList.add('hidden');
+      dizzyTop.classList.add('hidden');
+      wrapper.classList.remove('boss-idle', 'boss-angry', 'boss-hit');
+
+      const isLowHp = bossHp > 0 && bossHp < stage.maxHp * 0.5;
+      // ใช้ภาพครูโกรธเฉพาะตอนใช้รูปเริ่มต้น (ถ้าครูอัปโหลดรูปเอง จะไม่สลับ)
+      const usingDefaultFace = !bossConfig.imageSrc || bossConfig.imageSrc === DEFAULT_BOSS_IMAGE;
+      const showAngryArt = usingDefaultFace && mood !== 'hit' && mood !== 'defeated' && (mood === 'angry' || isLowHp);
+      const angryImg = document.getElementById('bossPortraitAngry');
+      if (angryImg) angryImg.style.opacity = showAngryArt ? '1' : '0';
+
+      if (mood === 'hit') {
+        void wrapper.offsetWidth;
+        wrapper.classList.add('boss-hit');
+        frameRing.className = 'w-full h-full rounded-full p-1 bg-gradient-to-tr from-yellow-200 via-amber-400 to-red-600 shadow-[0_0_32px_rgba(251,191,36,0.85)] transition-all duration-200 relative';
+        tint.className = 'absolute inset-0 bg-amber-300/25 pointer-events-none transition-opacity duration-200 opacity-100';
+        sweatL.classList.remove('hidden');
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/30 text-amber-200 border border-amber-300/60';
+        badge.textContent = 'โดนโจมตี! 💥';
+        dialogue.textContent = customQuote || `"อ๊าก! ${bossConfig.name} โดนพลังภาษาจีนเข้าเต็มๆ!"`;
+      } else if (mood === 'defeated') {
+        wrapper.classList.add('boss-idle');
+        dizzyTop.classList.remove('hidden');
+        frameRing.className = 'w-full h-full rounded-full p-1 bg-gradient-to-tr from-emerald-500 via-amber-300 to-yellow-200 shadow-[0_0_28px_rgba(16,185,129,0.65)] transition-all duration-300 relative';
+        tint.className = 'absolute inset-0 bg-emerald-400/15 pointer-events-none transition-opacity duration-300 opacity-100';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-900/70 text-emerald-200 border border-emerald-400/50';
+        badge.textContent = 'ยอมจำนน 💫';
+        dialogue.textContent = customQuote || `"ยอดเยี่ยมมาก! ${bossConfig.name} ขอยอมรับฝีมือเจ้า!"`;
+      } else if (mood === 'angry' || isLowHp) {
+        wrapper.classList.add('boss-angry');
+        angerBadge.textContent = '💢';
+        angerBadge.classList.remove('hidden');
+        steamL.classList.remove('hidden');
+        steamR.classList.remove('hidden');
+        frameRing.className = 'w-full h-full rounded-full p-1 bg-gradient-to-tr from-red-900 via-red-500 to-orange-400 shadow-[0_0_30px_rgba(239,68,68,0.85)] transition-all duration-300 relative';
+        tint.className = 'absolute inset-0 bg-red-600/25 pointer-events-none transition-opacity duration-300 opacity-100';
+        aura.className = 'absolute inset-0 bg-[radial-gradient(circle_at_50%_55%,rgba(239,68,68,0.42),transparent_70%)] pointer-events-none transition-all duration-300';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-900/90 text-red-200 border border-red-400/60';
+        badge.textContent = 'เกรี้ยวกราด! 💢';
+        dialogue.textContent = customQuote || `"ฮึ่ม! ${bossConfig.name} เริ่มเอาจริงแล้วนะ ตั้งใจพูดให้ชัด!"`;
+      } else {
+        wrapper.classList.add('boss-idle');
+        frameRing.className = 'w-full h-full rounded-full p-1 bg-gradient-to-tr from-red-700 via-amber-400 to-yellow-200 shadow-[0_0_24px_rgba(245,158,11,0.45)] transition-all duration-300 relative';
+        tint.className = 'absolute inset-0 bg-transparent pointer-events-none transition-opacity duration-300 opacity-0';
+        aura.className = 'absolute inset-0 bg-[radial-gradient(circle_at_50%_55%,rgba(245,158,11,0.22),transparent_70%)] pointer-events-none transition-all duration-300';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-900/70 text-amber-200 border border-amber-500/40';
+        badge.textContent = 'รอรับคำท้า ⚔️';
+        dialogue.textContent = customQuote || `"${bossConfig.name}: ${stage.idleQuote}"`;
+      }
+    }
+
+    function renderBoss() {
+      const stage = getStageInfo();
+      document.getElementById('bossName').textContent = bossConfig.name;
+      document.getElementById('bossTitle').textContent = `${stage.title} • ด่านที่ ${currentBossStageIdx + 1}`;
+      document.getElementById('bossPortraitImg').src = bossConfig.imageSrc || DEFAULT_BOSS_IMAGE;
+      document.getElementById('bossPortraitImg').alt = bossConfig.name;
+
+      const nameInput = document.getElementById('bossNameInput');
+      if (nameInput && document.activeElement !== nameInput) {
+        nameInput.value = bossConfig.name;
+      }
+
+      updateBossHpUI();
+      if (bossHp <= 0) {
+        setBossMood('defeated');
+      } else if (bossHp < stage.maxHp * 0.5) {
+        setBossMood('angry');
+      } else {
+        setBossMood('idle');
+      }
+    }
+
+    function updateBossHpUI() {
+      const stage = getStageInfo();
+      const clampedHp = Math.max(0, bossHp);
+      const pct = (clampedHp / stage.maxHp) * 100;
+      document.getElementById('bossHpText').textContent = `${clampedHp} / ${stage.maxHp}`;
+      document.getElementById('bossHpBar').style.width = `${pct}%`;
+      document.getElementById('comboCount').textContent = `${combo}x`;
+    }
+
+    function updateBossName(val) {
+      const trimmed = (val || '').trim();
+      bossConfig.name = trimmed || 'ครูจีน';
+      saveBossToStorage();
+      renderBoss();
+    }
+
+    function handleCustomBossImage(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        if (e.target && typeof e.target.result === 'string') {
+          bossConfig.imageSrc = e.target.result;
+          saveBossToStorage();
+          renderBoss();
+          showToast(`อัปเดตรูปของ ${bossConfig.name} เรียบร้อยแล้ว`);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    /**
+     * ============================================================================
+     * 5. MISSION RENDERING & EMPTY STATE (无字天书)
+     * ============================================================================
+     */
+    function syncEmptyStateUI() {
+      const hasVocab = missions.length > 0;
+      const activeView = document.getElementById('activeMissionView');
+      const emptyView = document.getElementById('emptyVocabView');
+      const micBtn = document.getElementById('micBtn');
+      const simBtn = document.getElementById('simPassBtn');
+      const audioBtn = document.getElementById('audioBtn');
+      const hintBtn = document.getElementById('hintBtn');
+      const skipBtn = document.getElementById('skipBtn');
+
+      if (!hasVocab) {
+        if (isListening && recognition) {
+          try { recognition.stop(); } catch (e) {}
+        }
+        activeView.classList.add('hidden');
+        emptyView.classList.remove('hidden');
+        emptyView.classList.add('flex');
+        micBtn.disabled = true;
+        simBtn.disabled = true;
+        audioBtn.disabled = true;
+        hintBtn.disabled = true;
+        skipBtn.disabled = true;
+        document.getElementById('missionCounter').textContent = 'ภารกิจที่ 0 / 0';
+        document.getElementById('micStatusText').textContent = 'รอเพิ่มคำศัพท์ในคัมภีร์';
+      } else {
+        activeView.classList.remove('hidden');
+        emptyView.classList.add('hidden');
+        emptyView.classList.remove('flex');
+        micBtn.disabled = false;
+        simBtn.disabled = false;
+        audioBtn.disabled = false;
+        hintBtn.disabled = false;
+        skipBtn.disabled = false;
+      }
+    }
+
+    function renderMission() {
+      syncEmptyStateUI();
+      if (missions.length === 0) return;
+
+      if (currentMissionIdx >= missions.length) currentMissionIdx = 0;
+      const m = missions[currentMissionIdx];
+      hintVisible = false;
+      attackLock = false;
+
+      document.getElementById('missionCounter').textContent = `ภารกิจที่ ${currentMissionIdx + 1} / ${missions.length}`;
+      document.getElementById('heardText').textContent = '-';
+
+      const modeBadge = document.getElementById('modeBadge');
+      const promptMain = document.getElementById('promptMain');
+      const promptSubHint = document.getElementById('promptSubHint');
+
+      if (m.mode === 'translate') {
+        modeBadge.textContent = '🗣️ แปลประโยคนี้เป็นภาษาจีน';
+        modeBadge.className = 'text-xs font-semibold px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/35';
+        promptMain.textContent = m.thai;
+        promptMain.className = 'text-3xl sm:text-4xl font-extrabold text-amber-100 tracking-wide leading-snug drop-shadow';
+        promptSubHint.innerHTML = `<span class="text-stone-400">นึกคำศัพท์จีนแล้วกดไมค์พูด (กด 💡 ดูคำตอบได้)</span>`;
+      } else {
+        modeBadge.textContent = '📖 อ่านออกเสียงประโยคจีนนี้';
+        modeBadge.className = 'text-xs font-semibold px-3 py-1 rounded-full bg-red-500/20 text-red-200 border border-red-500/40';
+        promptMain.textContent = m.chinese;
+        promptMain.className = 'text-3xl sm:text-4xl font-extrabold text-amber-200 font-zh-serif tracking-wider leading-snug drop-shadow';
+        promptSubHint.innerHTML = `<span class="text-stone-400">อ่านออกเสียงให้ชัดเจนเพื่อโจมตี ${bossConfig.name}</span>`;
+      }
+    }
+
+    function toggleHintAnswer() {
+      if (missions.length === 0) return;
+      const m = missions[currentMissionIdx];
+      hintVisible = !hintVisible;
+      const box = document.getElementById('promptSubHint');
+
+      if (hintVisible) {
+        box.innerHTML = `
+          <div class="px-3 py-1.5 rounded-xl bg-amber-950/60 border border-amber-500/40 inline-block">
+            <span class="text-amber-300 font-zh-serif font-bold text-base mr-1.5">${m.chinese}</span>
+            <span class="text-amber-200/90 text-xs font-medium">(${m.pinyin})</span>
+            <div class="text-[11px] text-stone-300 mt-0.5">แปลว่า: ${m.thai}</div>
+          </div>
+        `;
+      } else {
+        box.innerHTML = `<span class="text-stone-400">กดปุ่มไมโครโฟนด้านล่างแล้วเปล่งเสียง</span>`;
+      }
+    }
+
+    function playModelAudio() {
+      if (missions.length === 0) return;
+      const m = missions[currentMissionIdx];
+      if (!('speechSynthesis' in window)) {
+        showToast('เบราว์เซอร์นี้ไม่รองรับเสียงสังเคราะห์');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(m.chinese);
+      utter.lang = 'zh-CN';
+      utter.rate = 0.85;
+      window.speechSynthesis.speak(utter);
+      showToast(`🔊 กำลังอ่าน: ${m.chinese}`);
+    }
+
+    function skipMission() {
+      if (missions.length === 0) return;
+      combo = 0;
+      updateBossHpUI();
+      currentMissionIdx = (currentMissionIdx + 1) % missions.length;
+      renderMission();
+
+      AudioEngine.playAngryBuzz();
+      setBossMood('angry', `"อ้าว! ข้ามข้อไปซะแล้ว ${bossConfig.name} เกรี้ยวกราดแล้วนะ!"`);
+      clearTimeout(moodResetTimer);
+      moodResetTimer = setTimeout(() => {
+        if (currentMood === 'angry' && bossHp > 0) {
+          setBossMood(bossHp < getStageInfo().maxHp * 0.5 ? 'angry' : 'idle');
+        }
+      }, 2200);
+      showToast('ข้ามข้อแล้ว (คอมโบรีเซ็ต)');
+    }
+
+    /**
+     * ============================================================================
+     * 6. WEB SPEECH API (CHINESE VOICE RECOGNITION)
+     * ============================================================================
+     */
+    function setupSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) return;
+
+      recognition = new SpeechRecognition();
+      recognition.lang = 'zh-CN';
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 3;
+
+      recognition.onstart = () => {
+        isListening = true;
+        updateMicVisualState(true);
+      };
+
+      recognition.onresult = (event) => {
+        if (attackLock || missions.length === 0) return;
+
+        let combinedTranscript = '';
+        const candidates = [];
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const res = event.results[i];
+          combinedTranscript += res[0].transcript;
+          for (let j = 0; j < res.length; j++) {
+            candidates.push(res[j].transcript);
+          }
+        }
+
+        const cleanDisplay = combinedTranscript.replace(/[。，！？、\s]/g, '');
+        if (cleanDisplay) {
+          document.getElementById('heardText').textContent = cleanDisplay;
+        }
+
+        const targetClean = normalizeChinese(missions[currentMissionIdx].chinese);
+        const isMatch = candidates.some(text => {
+          const heardClean = normalizeChinese(text);
+          return heardClean.includes(targetClean) || (heardClean.length >= 2 && targetClean.includes(heardClean) && heardClean.length >= targetClean.length * 0.75);
+        });
+
+        if (isMatch) {
+          attackLock = true;
+          try { recognition.stop(); } catch (e) {}
+          executeBossAttack(cleanDisplay || missions[currentMissionIdx].chinese);
+        } else if (event.results[event.results.length - 1].isFinal && cleanDisplay) {
+          AudioEngine.playAngryBuzz();
+          setBossMood('angry', `"ยังไม่ใช่คำนี้! ${bossConfig.name} ได้ยินว่า '${cleanDisplay}' ลองใหม่อีกครั้ง!"`);
+        }
+      };
+
+      recognition.onerror = (event) => {
+        isListening = false;
+        updateMicVisualState(false);
+        if (event.error === 'not-allowed') {
+          showToast('กรุณาอนุญาตการใช้ไมโครโฟน หรือกดปุ่ม "⚡ จำลองพูดผ่าน"');
+        } else if (event.error !== 'aborted') {
+          AudioEngine.playAngryBuzz();
+          setBossMood('angry', `"ไม่ได้ยินเสียงเลย! ลองพูดดังและชัดเจนกว่านี้หน่อย!"`);
+        }
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        updateMicVisualState(false);
+      };
+    }
+
+    function normalizeChinese(str) {
+      return (str || '').replace(/[。，！？、；：“”‘’（）\s.,!?]/g, '').trim();
+    }
+
+    function toggleRecognition() {
+      if (missions.length === 0) {
+        showToast('กรุณาเพิ่มคำศัพท์ก่อนเริ่มฝึกพูด');
+        return;
+      }
+      AudioEngine.init();
+      if (!recognition) {
+        showToast('อุปกรณ์นี้ไม่รองรับไมค์เว็บ กดปุ่ม "⚡ จำลองพูดผ่าน" เพื่อเล่นได้');
+        return;
+      }
+
+      if (isListening) {
+        try { recognition.stop(); } catch (e) {}
+      } else {
+        try {
+          document.getElementById('heardText').textContent = '...';
+          recognition.start();
+        } catch (e) {
+          try { recognition.stop(); } catch (err) {}
+        }
+      }
+    }
+
+    function updateMicVisualState(listening) {
+      const micBtn = document.getElementById('micBtn');
+      const statusText = document.getElementById('micStatusText');
+      const outerRing = document.getElementById('micOuterRing');
+
+      if (missions.length === 0) return;
+
+      if (listening) {
+        micBtn.classList.add('mic-listening');
+        outerRing.classList.remove('rune-ring');
+        outerRing.classList.add('rune-ring-fast', 'text-red-400');
+        statusText.textContent = '🔥 กำลังฟังเสียงภาษาจีน...';
+        statusText.className = 'text-xs sm:text-sm font-bold text-red-400 mt-1 animate-pulse';
+      } else {
+        micBtn.classList.remove('mic-listening');
+        outerRing.classList.remove('rune-ring-fast', 'text-red-400');
+        outerRing.classList.add('rune-ring');
+        statusText.textContent = 'แตะเพื่อร่ายคาถา (พูดจีน)';
+        statusText.className = 'text-xs sm:text-sm font-bold text-amber-300 mt-1';
+      }
+    }
+
+    function simulateCorrectSpeech() {
+      if (attackLock || missions.length === 0) return;
+      AudioEngine.init();
+      attackLock = true;
+      const target = missions[currentMissionIdx].chinese;
+      document.getElementById('heardText').textContent = target;
+      executeBossAttack(target);
+    }
+
+    /**
+     * ============================================================================
+     * 7. COMBAT ANIMATIONS & BOSS DAMAGE LOGIC
+     * ============================================================================
+     */
+    function executeBossAttack(spokenText) {
+      clearTimeout(moodResetTimer);
+      combo += 1;
+      if (combo > maxCombo) maxCombo = combo;
+
+      const baseDamage = 25;
+      const bonusDamage = (combo - 1) * 5;
+      const totalDamage = baseDamage + bonusDamage;
+      totalScore += totalDamage * 10;
+
+      bossHp = Math.max(0, bossHp - totalDamage);
+      updateBossHpUI();
+      AudioEngine.playSlashAndHit();
+      triggerCombatFX(totalDamage, combo);
+
+      if (bossHp <= 0) {
+        setBossMood('defeated', `"เก่งมาก! ${bossConfig.name} ยอมแพ้ให้พลังภาษาจีนของเจ้าแล้ว!"`);
+      } else {
+        setBossMood('hit', `"โอย! สำเนียง '${spokenText}' โดนเต็มๆ เลย!"`);
+        moodResetTimer = setTimeout(() => {
+          if (bossHp > 0) {
+            setBossMood(bossHp < getStageInfo().maxHp * 0.5 ? 'angry' : 'idle');
+          }
+        }, 900);
+      }
+
+      setTimeout(() => {
+        if (bossHp <= 0) {
+          openVictoryModal();
+        } else {
+          currentMissionIdx = (currentMissionIdx + 1) % missions.length;
+          renderMission();
+        }
+      }, 1150);
+    }
+
+    function triggerCombatFX(damage, currentCombo) {
+      const fxLayer = document.getElementById('fxLayer');
+      const appShell = document.getElementById('appShell');
+      const comboBadge = document.getElementById('comboBadge');
+
+      appShell.classList.remove('shake-screen');
+      void appShell.offsetWidth;
+      appShell.classList.add('shake-screen');
+
+      comboBadge.classList.add('scale-125');
+      setTimeout(() => comboBadge.classList.remove('scale-125'), 250);
+
+      const slashEl = document.createElement('div');
+      slashEl.className = 'slash-effect absolute pointer-events-none';
+      slashEl.innerHTML = `
+        <svg width="210" height="210" viewBox="0 0 200 200">
+          <defs>
+            <linearGradient id="qiBeam" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#ef4444" stop-opacity="0"/>
+              <stop offset="45%" stop-color="#f59e0b" stop-opacity="0.95"/>
+              <stop offset="80%" stop-color="#fef08a" stop-opacity="1"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="M15,175 Q95,95 185,15 Q115,115 35,185 Z" fill="url(#qiBeam)"/>
+          <path d="M25,165 L175,25" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      `;
+      fxLayer.appendChild(slashEl);
+      setTimeout(() => slashEl.remove(), 600);
+
+      const dmgEl = document.createElement('div');
+      dmgEl.className = 'damage-popup absolute z-30 text-center pointer-events-none select-none';
+      const labelText = currentCombo > 1 ? `-${damage} COMBO!` : `-${damage} CRITICAL!`;
+      dmgEl.innerHTML = `
+        <div class="text-2xl sm:text-3xl font-black text-amber-300 drop-shadow-[0_2px_8px_rgba(220,38,38,0.95)] tracking-tight">
+          ${labelText}
+        </div>
+        <div class="text-xs font-bold text-emerald-300 bg-stone-950/85 px-2 py-0.5 rounded-full border border-emerald-400/40 inline-block">
+          โจมตีสำเร็จ!
+        </div>
+      `;
+      fxLayer.appendChild(dmgEl);
+      setTimeout(() => dmgEl.remove(), 1150);
+    }
+
+    /**
+     * ============================================================================
+     * 8. VICTORY MODAL & GOLDEN FIREWORKS
+     * ============================================================================
+     */
+    let fireworksAnimId = null;
+
+    function openVictoryModal() {
+      AudioEngine.playVictoryGong();
+      document.getElementById('victoryBossName').textContent = `เจ้าได้พิชิตด่านของ ${bossConfig.name} สำเร็จแล้ว!`;
+      document.getElementById('victoryMaxCombo').textContent = `${maxCombo}x`;
+      document.getElementById('victoryScore').textContent = totalScore.toLocaleString();
+
+      const modal = document.getElementById('victoryModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      startFireworks();
+    }
+
+    function nextBossStage() {
+      stopFireworks();
+      const modal = document.getElementById('victoryModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+
+      currentBossStageIdx += 1;
+      bossHp = getStageInfo().maxHp;
+
+      if (missions.length > 0) {
+        currentMissionIdx = (currentMissionIdx + 1) % missions.length;
+      }
+      renderBoss();
+      renderMission();
+    }
+
+    function startFireworks() {
+      const canvas = document.getElementById('fireworksCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+
+      const particles = [];
+      const colors = ['#fbbf24', '#f59e0b', '#ef4444', '#fef08a', '#fb7185'];
+
+      function createBurst() {
+        const cx = Math.random() * canvas.width;
+        const cy = Math.random() * (canvas.height * 0.65);
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        for (let i = 0; i < 28; i++) {
+          const angle = (Math.PI * 2 * i) / 28;
+          const speed = 1.2 + Math.random() * 2.8;
+          particles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            color
+          });
+        }
+      }
+
+      createBurst();
+      let frameCount = 0;
+
+      function animate() {
+        frameCount++;
+        if (frameCount % 32 === 0) createBurst();
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.04;
+          p.alpha -= 0.018;
+
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 2.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        fireworksAnimId = requestAnimationFrame(animate);
+      }
+
+      animate();
+    }
+
+    function stopFireworks() {
+      if (fireworksAnimId) {
+        cancelAnimationFrame(fireworksAnimId);
+        fireworksAnimId = null;
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 9. VOCABULARY MANAGER (ADD, SINGLE DELETE, DELETE ALL WITH CONFIRM, RESET)
+     * ============================================================================
+     */
+    function openVocabModal() {
+      hideDeleteAllConfirm();
+      document.getElementById('bossNameInput').value = bossConfig.name;
+      renderVocabList();
+      const modal = document.getElementById('vocabModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeVocabModal() {
+      hideDeleteAllConfirm();
+      const modal = document.getElementById('vocabModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function showDeleteAllConfirm() {
+      if (missions.length === 0) return;
+      document.getElementById('deleteAllNormalGroup').classList.add('hidden');
+      const confirmGroup = document.getElementById('deleteAllConfirmGroup');
+      confirmGroup.classList.remove('hidden');
+      confirmGroup.classList.add('flex');
+    }
+
+    function hideDeleteAllConfirm() {
+      document.getElementById('deleteAllNormalGroup').classList.remove('hidden');
+      const confirmGroup = document.getElementById('deleteAllConfirmGroup');
+      confirmGroup.classList.add('hidden');
+      confirmGroup.classList.remove('flex');
+    }
+
+    function confirmDeleteAllVocab() {
+      missions = [];
+      currentMissionIdx = 0;
+      combo = 0;
+      saveMissionsToStorage();
+      hideDeleteAllConfirm();
+      renderVocabList();
+      renderMission();
+      updateBossHpUI();
+      showToast('ลบคำศัพท์ทั้งหมดแล้ว คุณครูสามารถตั้งคำศัพท์ใหม่ได้เลย');
+    }
+
+    function renderVocabList() {
+      const container = document.getElementById('vocabListContainer');
+      const countLabel = document.getElementById('vocabCountLabel');
+      const deleteAllBtn = document.getElementById('deleteAllBtn');
+
+      countLabel.textContent = missions.length;
+      deleteAllBtn.disabled = missions.length === 0;
+
+      if (missions.length === 0) {
+        container.innerHTML = `
+          <div class="text-center text-stone-400 text-xs sm:text-sm py-8 px-4 rounded-2xl border border-dashed border-stone-800 bg-stone-950/50">
+            <div class="font-zh-calligraphy text-2xl text-amber-400/70 mb-1">无字天书</div>
+            ยังไม่มีคำศัพท์ในคัมภีร์ กรอกฟอร์มด้านบนเพื่อสร้างโจทย์ของคุณครูได้เลย
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = missions.map((m, index) => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-stone-950/90 border border-stone-800 hover:border-amber-500/30 transition">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[10px] px-2 py-0.5 rounded bg-stone-800 text-amber-300 font-semibold">
+                ${m.mode === 'translate' ? 'แปลไทย➔จีน' : 'อ่านจีน'}
+              </span>
+              <span class="text-base font-bold text-amber-100 font-zh-serif">${m.chinese}</span>
+              <span class="text-xs text-amber-400/80">${m.pinyin}</span>
+            </div>
+            <div class="text-xs text-stone-400 truncate mt-0.5">คำแปล: ${m.thai}</div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="jumpToMission(${index})" title="เลือกเล่นข้อนี้"
+              class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 text-xs font-semibold">
+              เล่น
+            </button>
+            <button onclick="deleteVocab(${index})" title="ลบโจทย์นี้"
+              class="p-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/80 text-red-300 text-xs">
+              🗑️
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handleAddVocab(event) {
+      event.preventDefault();
+      const mode = document.getElementById('newMode').value;
+      const chinese = document.getElementById('newChinese').value.trim();
+      const pinyin = document.getElementById('newPinyin').value.trim();
+      const thai = document.getElementById('newThai').value.trim();
+
+      if (!chinese || !pinyin || !thai) return;
+
+      missions.push({
+        id: Date.now(),
+        mode,
+        chinese,
+        pinyin,
+        thai
+      });
+
+      saveMissionsToStorage();
+      renderVocabList();
+      renderMission();
+
+      document.getElementById('newChinese').value = '';
+      document.getElementById('newPinyin').value = '';
+      document.getElementById('newThai').value = '';
+      showToast(`เพิ่มโจทย์ "${chinese}" เรียบร้อยแล้ว!`);
+    }
+
+    function deleteVocab(index) {
+      if (index < 0 || index >= missions.length) return;
+      missions.splice(index, 1);
+      if (currentMissionIdx >= missions.length) {
+        currentMissionIdx = 0;
+      }
+      saveMissionsToStorage();
+      renderVocabList();
+      renderMission();
+      showToast('ลบโจทย์เรียบร้อยแล้ว');
+    }
+
+    function jumpToMission(index) {
+      if (index < 0 || index >= missions.length) return;
+      currentMissionIdx = index;
+      renderMission();
+      closeVocabModal();
+      showToast(`เริ่มภารกิจที่ ${index + 1}`);
+    }
+
+    function resetDefaultVocab() {
+      missions = [...DEFAULT_MISSIONS];
+      currentMissionIdx = 0;
+      saveMissionsToStorage();
+      hideDeleteAllConfirm();
+      renderVocabList();
+      renderMission();
+      showToast('คืนค่าโจทย์เริ่มต้นทั้งหมดแล้ว');
+    }
+
+    /**
+     * ============================================================================
+     * 10. TOAST NOTIFICATION & BOOTSTRAP
+     * ============================================================================
+     */
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      const text = document.getElementById('toastMessage');
+      text.textContent = msg;
+      box.classList.remove('opacity-0', '-translate-y-2');
+      box.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100', 'translate-y-0');
+        box.classList.add('opacity-0', '-translate-y-2');
+      }, 2400);
+    }
+
+    window.onload = function () {
+      loadStateFromStorage();
+      setupSpeechRecognition();
+      renderBoss();
+      renderMission();
+    };
+  </script>
+</body>
+</html>
